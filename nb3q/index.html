@@ -142,7 +142,7 @@ async function load(){
     const list=j.posts||[];
     if(!list.length){done=true;
       if(posts.length){$('msg').textContent='That’s everything.';return}
-      $('msg').innerHTML='Nothing found.<br><small>e621 returned '+(Array.isArray(j.posts)?'0 posts':'no post list')+' · filtered '+dropped+'</small><br><small style="word-break:break-all">'+esc(query())+'</small><br><br><a style="color:var(--acc)" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">Open raw API response</a>';return}
+      $('msg').innerHTML='Nothing found.<br><small>e621 returned '+(Array.isArray(j.posts)?'0 posts':'no post list')+' · filtered '+dropped+'</small><br><small style="word-break:break-all;color:#ffb4a8">'+esc(JSON.stringify(j).slice(0,400))+'</small><br><small style="word-break:break-all">'+esc(query())+'</small><br><br><a style="color:var(--acc)" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">Open raw API response</a>';return}
     if(st.sort==='new')before=list[list.length-1].id;else before=(before||1)+1;
     const rules=blRules();let added=0;
     for(const p of list){
