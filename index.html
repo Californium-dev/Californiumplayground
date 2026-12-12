@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Test</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f2f2);--hot:#e0242b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif;display:grid;place-items:center;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#t{font-size:clamp(72px,26vw,200px);font-weight:800;letter-spacing:-.03em;transition:color .15s,transform .15s;cursor:pointer;padding:40px}
+#t.on{color:var(--hot);transform:scale(.94)}
+#m{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:600 16px system-ui;padding:12px 20px;min-height:44px;border-radius:999px;border:0;background:var(--ink);color:var(--bg)}
+#hp{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="t" role="button" tabindex="0">Test</div>
+<button id="m">Enable tilt</button>
+<label id="hl" aria-hidden="true"><input id="hp" type="checkbox" switch></label>
+<script>
+{
+const t=document.getElementById('t'),hl=document.getElementById('hl');
+function buzz(){
+  try{if(navigator.vibrate&&navigator.vibrate(40))return}catch(e){}
+  try{hl.click()}catch(e){}
+}
+function down(e){e.preventDefault();t.classList.add('on');buzz()}
+function up(){t.classList.remove('on')}
+t.addEventListener('pointerdown',down);
+t.addEventListener('pointerup',up);
+t.addEventListener('pointercancel',up);
+t.addEventListener('pointerleave',up);
+t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')down(e)});
+t.addEventListener('keyup',up);
+const m=document.getElementById('m');
+function tilt(e){const x=Math.max(-30,Math.min(30,e.gamma||0)),y=Math.max(-30,Math.min(30,(e.beta||0)-45));t.style.translate=(x*4)+'px '+(y*4)+'px'}
+m.addEventListener('click',async()=>{
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
+      const r=await DeviceOrientationEvent.requestPermission();
+      if(r!=='granted'){m.textContent='Tilt denied';return}
+    }
+    addEventListener('deviceorientation',tilt);m.textContent='Tilt on: lean the phone';
+  }catch(e){m.textContent='Tilt not available here'}
+});
+}
+</script>
+</body>
+</html>
