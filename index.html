@@ -18,24 +18,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-app
 </style>
 </head>
 <body>
-<div id="t" role="button" tabindex="0">Test</div>
+<label id="t">Test<input id="hp" type="checkbox" switch></label>
 <button id="m">Enable tilt</button>
-<label id="hl" aria-hidden="true"><input id="hp" type="checkbox" switch></label>
 <script>
 {
-const t=document.getElementById('t'),hl=document.getElementById('hl');
+const t=document.getElementById('t');
 function buzz(){
   try{if(navigator.vibrate&&navigator.vibrate(40))return}catch(e){}
-  try{hl.click()}catch(e){}
 }
-function down(e){e.preventDefault();t.classList.add('on');buzz()}
+function down(e){t.classList.add('on');buzz()}
 function up(){t.classList.remove('on')}
 t.addEventListener('pointerdown',down);
 t.addEventListener('pointerup',up);
 t.addEventListener('pointercancel',up);
 t.addEventListener('pointerleave',up);
-t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')down(e)});
-t.addEventListener('keyup',up);
 const m=document.getElementById('m');
 function tilt(e){const x=Math.max(-30,Math.min(30,e.gamma||0)),y=Math.max(-30,Math.min(30,(e.beta||0)-45));t.style.translate=(x*4)+'px '+(y*4)+'px'}
 m.addEventListener('click',async()=>{
