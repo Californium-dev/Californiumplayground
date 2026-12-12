@@ -9,8 +9,6 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Scroll</title>
-<link rel="preconnect" href="https://e621.net">
-<link rel="preconnect" href="https://static1.e621.net">
 <style>
 :root{--bg:#0b0e14;--card:#151a23;--ink:#e9edf3;--dim:#8b94a5;--line:#232a36;--acc:#5ab0ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -90,6 +88,9 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
   <h3>Blacklist</h3>
   <p>One tag per line. Lines with several tags hide posts that have all of them.</p>
   <textarea id="bl" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <h3>Relay</h3>
+  <p>Your Cloudflare Worker URL. When set, nothing on this page talks to e621 directly. Saved on this phone only.</p>
+  <input id="relay" type="url" placeholder="https://….workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px">
   <h3>Saved searches</h3>
   <p>Shown as chips under the search bar.</p>
   <div class="row"><button id="savecur">Save current search</button><button id="clrsaved">Clear all</button></div>
@@ -100,14 +101,17 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
 <script>
 function nextSrc(img){try{const a=JSON.parse(img.dataset.alt||'[]');if(a.length){img.dataset.alt=JSON.stringify(a.slice(1));img.src=a[0]}else img.onerror=null}catch(e){img.onerror=null}}
 {
-const API='https://e621.net', CLIENT='phonescroll/1.0';
+const CLIENT='phonescroll/1.0';
 // Always excluded, not editable.
 const HARD=['young','loli','shota'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('ps_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ps_'+k,JSON.stringify(v))}catch(e){}}};
 
-let st={q:store.get('q',''),rating:store.get('rating','all'),sort:store.get('sort','new'),bl:store.get('bl','gore\nscat'),saved:store.get('saved',[])};
+let st={relay:store.get('relay',''),q:store.get('q',''),rating:store.get('rating','all'),sort:store.get('sort','new'),bl:store.get('bl','gore\nscat'),saved:store.get('saved',[])};
+const API=()=>st.relay?st.relay+'/api':'https://e621.net';
+const SH='https://static1.e621.net/';
+const via=u=>st.relay&&u&&u.startsWith(SH)?st.relay+'/img/'+u.slice(SH.length):u;
 let dropped=0,posts=[],seen=new Set(),before=null,loading=false,done=false,gen=0;
 
 const RATINGS=[['all','All'],['s','Safe'],['q','Questionable'],['e','Explicit']];
@@ -132,12 +136,12 @@ async function load(){
   if(loading||done)return;
   loading=true;const my=gen;
   $('msg').textContent='Loading…';
-  const u=new URL(API+'/posts.json');
+  const u=new URL(API()+'/posts.json');
   u.searchParams.set('tags',query());u.searchParams.set('limit','40');u.searchParams.set('_client',CLIENT);
   if(before!=null)u.searchParams.set('page',st.sort==='new'?'b'+before:String(before));
   try{
     const r=await fetch(u);
-    if(!r.ok)throw new Error('HTTP '+r.status);
+    if(!r.ok)throw new Error(st.relay&&(r.status===429||r.status===403)?'relay daily limit or block, HTTP '+r.status+'. Limit resets 01:00':'HTTP '+r.status);
     const j=await r.json();
     if(my!==gen)return;
     const raw=Array.isArray(j)?j:(j.posts||[]);const list=raw.map(norm).filter(Boolean);
@@ -221,10 +225,10 @@ function render(p,i){
   const el=document.createElement('div');el.className='p';el.dataset.i=i;
   let media;
   if(isVid(p)){
-    const poster=p.poster||(p.preview&&p.preview.url)||'';
-    media=`<video src="${esc(vidSrc(p))}" poster="${esc(poster)}" muted loop playsinline preload="none" style="aspect-ratio:${w}/${h}"></video><span class="badge">${esc(p.file.ext)}</span>`;
+    const poster=via(p.poster||(p.preview&&p.preview.url)||'');
+    media=`<video src="${esc(via(vidSrc(p)))}" poster="${esc(poster)}" muted loop playsinline preload="none" style="aspect-ratio:${w}/${h}"></video><span class="badge">${esc(p.file.ext)}</span>`;
   }else{
-    const srcs=p.srcs&&p.srcs.length?p.srcs:[feedSrc(p)];
+    const srcs=(p.srcs&&p.srcs.length?p.srcs:[feedSrc(p)]).map(via);
     media=`<img src="${esc(srcs[0])}" data-alt="${esc(JSON.stringify(srcs.slice(1)))}" onerror="nextSrc(this)" loading="lazy" decoding="async" alt="" style="aspect-ratio:${w}/${h}">`+(p.file.ext==='gif'?'<span class="badge">gif</span>':'');
   }
   const art=((p.tags&&p.tags.artist)||[]).filter(a=>!['conditional_dnp','sound_warning','unknown_artist'].includes(a))[0]||'';
@@ -260,7 +264,7 @@ async function autoc(){
   if(last.length<3){hideAc();return}
   const my=++acGen;
   try{
-    const u=new URL(API+'/tags/autocomplete.json');u.searchParams.set('search[name_matches]',last);u.searchParams.set('expiry','7');u.searchParams.set('_client',CLIENT);
+    const u=new URL(API()+'/tags/autocomplete.json');u.searchParams.set('search[name_matches]',last);u.searchParams.set('expiry','7');u.searchParams.set('_client',CLIENT);
     let j=await (await fetch(u)).json();if(!Array.isArray(j))j=j.tags||j.results||[];
     if(my!==acGen||!Array.isArray(j)||!j.length){hideAc();return}
     const ac=$('ac');
@@ -285,7 +289,7 @@ let cur=null;
 $('feed').addEventListener('click',e=>{const el=e.target.closest('.p');if(el)openView(posts[el.dataset.i])});
 function openView(p){
   cur=p;document.querySelectorAll('#feed video').forEach(v=>v.pause());
-  $('vmedia').innerHTML=isVid(p)?`<video src="${esc(vidSrc(p))}" controls autoplay loop playsinline></video>`:(()=>{const f=p.full&&p.full.length?p.full:[p.file.url];return `<img src="${esc(f[0])}" data-alt="${esc(JSON.stringify(f.slice(1)))}" onerror="nextSrc(this)" alt="">`})();
+  $('vmedia').innerHTML=isVid(p)?`<video src="${esc(via(vidSrc(p)))}" controls autoplay loop playsinline></video>`:(()=>{const f=(p.full&&p.full.length?p.full:[p.file.url]).map(via);return `<img src="${esc(f[0])}" data-alt="${esc(JSON.stringify(f.slice(1)))}" onerror="nextSrc(this)" alt="">`})();
   const cats=['artist','character','copyright','species','general','meta','lore'];
   $('vtags').innerHTML=cats.filter(c=>(p.tags[c]||[]).length).map(c=>`<h4>${c}</h4>`+p.tags[c].map(t=>`<span data-t="${esc(t)}">${esc(t.replace(/_/g,' '))}</span>`).join('')).join('');
   $('vtags').classList.remove('open');$('view').classList.add('open');
@@ -304,8 +308,9 @@ function seg(id,opts,key){
   $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{st[key]=b.dataset.v;store.set(key,st[key]);seg(id,opts,key);dirty=true});
 }
 let dirty=false;
-$('cog').onclick=()=>{seg('rate',RATINGS,'rating');seg('sort',SORTS,'sort');$('bl').value=st.bl;dirty=false;$('sheet').classList.add('open')};
+$('cog').onclick=()=>{seg('rate',RATINGS,'rating');seg('sort',SORTS,'sort');$('bl').value=st.bl;$('relay').value=st.relay;dirty=false;$('sheet').classList.add('open')};
 $('done').onclick=()=>{
+  const rv=$('relay').value.trim().replace(/\/+$/,'');if(rv!==st.relay){st.relay=rv;store.set('relay',rv);dirty=true}
   if($('bl').value!==st.bl){st.bl=$('bl').value;store.set('bl',st.bl);dirty=true}
   $('sheet').classList.remove('open');if(dirty)reset();
 };
