@@ -139,10 +139,11 @@ async function load(){
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();
     if(my!==gen)return;
-    const list=j.posts||[];
+    const raw=Array.isArray(j)?j:(j.posts||[]);const list=raw.map(norm).filter(Boolean);
+    if(location.hash==='#debug'&&raw[0]&&!before)dbg(raw[0]);
     if(!list.length){done=true;
       if(posts.length){$('msg').textContent='That’s everything.';return}
-      $('msg').innerHTML='Nothing found.<br><small>e621 returned '+(Array.isArray(j.posts)?'0 posts':'no post list')+' · filtered '+dropped+'</small><br><small style="word-break:break-all;color:#ffb4a8">'+esc(JSON.stringify(j).slice(0,400))+'</small><br><small style="word-break:break-all">'+esc(query())+'</small><br><br><a style="color:var(--acc)" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">Open raw API response</a>';return}
+      $('msg').innerHTML='Nothing found.<br><small>e621 returned '+((Array.isArray(j)||Array.isArray(j.posts))?'0 posts':'no post list')+' · filtered '+dropped+'</small><br><small style="word-break:break-all;color:#ffb4a8">'+esc(JSON.stringify(j).slice(0,400))+'</small><br><small style="word-break:break-all">'+esc(query())+'</small><br><br><a style="color:var(--acc)" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">Open raw API response</a>';return}
     if(st.sort==='new')before=list[list.length-1].id;else before=(before||1)+1;
     const rules=blRules();let added=0;
     for(const p of list){
@@ -160,6 +161,51 @@ async function load(){
   }finally{if(my===gen&&!$('retry'))loading=false}
 }
 
+
+// e621 changed its API format; accept old and new shapes.
+function urlsIn(o,out=[]){
+  if(!o||typeof o!=='object')return out;
+  if(typeof o.url==='string')out.push({url:o.url,w:o.width||0,h:o.height||0});
+  if(Array.isArray(o.urls))o.urls.filter(Boolean).forEach(u=>out.push({url:u,w:o.width||0,h:o.height||0}));
+  for(const k in o)if(k!=='meta'&&o[k]&&typeof o[k]==='object')urlsIn(o[k],out);
+  return out;
+}
+function tagObj(t){
+  if(!t)return {};
+  if(typeof t==='string')return {general:t.split(/\s+/).filter(Boolean)};
+  if(Array.isArray(t))return {general:t.map(x=>typeof x==='string'?x:x.name).filter(Boolean)};
+  const o={};for(const k in t){const v=t[k];o[k]=typeof v==='string'?v.split(/\s+/).filter(Boolean):Array.isArray(v)?v.map(x=>typeof x==='string'?x:x.name).filter(Boolean):[]}
+  return o;
+}
+function norm(p){
+  if(!p||typeof p!=='object')return null;
+  if(p.file&&!p.files)return {...p,tags:tagObj(p.tags),score:typeof p.score==='number'?{total:p.score}:(p.score||{total:0})};
+  const f=p.files||{},m=f.meta||{},o=f.original||{};
+  const ext=(m.ext||(o.url||'').split('.').pop()||'').toLowerCase();
+  const vid=ext==='mp4'||ext==='webm';
+  const cands=urlsIn(Object.fromEntries(Object.entries(f).filter(([k])=>k!=='original'&&k!=='preview'&&k!=='meta')));
+  let samp=null;
+  if(vid){const mp=cands.filter(c=>/\.mp4(\?|$)/.test(c.url)).sort((a,b)=>(b.w||0)-(a.w||0));samp=mp.find(c=>!c.w||c.w<=1280)||mp[0]||null}
+  else{const im=cands.filter(c=>!/\.(mp4|webm)(\?|$)/.test(c.url)).sort((a,b)=>(a.w||0)-(b.w||0));samp=im.find(c=>c.w>=700)||im[im.length-1]||null}
+  const sc=p.score;
+  return {
+    id:p.id,
+    file:{url:o.url||null,width:o.width||m.width||1,height:o.height||m.height||1,ext},
+    sample:{has:!!samp,url:samp&&samp.url,width:samp&&samp.w,height:samp&&samp.h,alternates:null,video:vid?samp&&samp.url:null},
+    preview:f.preview||{},
+    tags:tagObj(p.tags),
+    score:typeof sc==='number'?{total:sc}:(sc&&typeof sc==='object'?{total:sc.total??((sc.up||0)+(sc.down||0))}:{total:0}),
+    fav_count:p.fav_count??p.favorites??p.favorite_count??0,
+    rating:p.rating
+  };
+}
+function dbg(r){
+  const d=document.createElement('pre');d.style.cssText='white-space:pre-wrap;word-break:break-all;font-size:11px;color:#ffb4a8;padding:10px;margin:0';
+  const keys={top:Object.keys(r)};if(r.files)for(const k in r.files)keys['files.'+k]=r.files[k]&&typeof r.files[k]==='object'?Object.keys(r.files[k]):typeof r.files[k];
+  keys.tags=typeof r.tags==='object'&&r.tags?(Array.isArray(r.tags)?'array':Object.keys(r.tags)):typeof r.tags;keys.score=r.score;
+  d.textContent=JSON.stringify(keys,null,1);$('feed').before(d);
+}
+
 function isVid(p){return p.file.ext==='webm'||p.file.ext==='mp4'}
 function feedSrc(p){
   if(p.sample&&p.sample.has&&p.sample.url&&!isVid(p))return p.sample.url;
@@ -171,17 +217,18 @@ function render(p,i){
   const el=document.createElement('div');el.className='p';el.dataset.i=i;
   let media;
   if(isVid(p)){
-    const poster=(p.sample&&p.sample.url)||(p.preview&&p.preview.url)||'';
+    const poster=(p.preview&&p.preview.url)||'';
     media=`<video src="${esc(vidSrc(p))}" poster="${esc(poster)}" muted loop playsinline preload="none" style="aspect-ratio:${w}/${h}"></video><span class="badge">${esc(p.file.ext)}</span>`;
   }else{
     media=`<img src="${esc(feedSrc(p))}" loading="lazy" decoding="async" alt="" style="aspect-ratio:${w}/${h}">`+(p.file.ext==='gif'?'<span class="badge">gif</span>':'');
   }
-  const art=(p.tags.artist||[]).filter(a=>!['conditional_dnp','sound_warning','unknown_artist'].includes(a))[0]||'';
+  const art=((p.tags&&p.tags.artist)||[]).filter(a=>!['conditional_dnp','sound_warning','unknown_artist'].includes(a))[0]||'';
   el.innerHTML=media+`<div class="meta"><span><b>${esc(art.replace(/_/g,' '))}</b></span><span>▲ ${p.score.total}</span><span>♥ ${p.fav_count}</span></div>`;
   $('feed').appendChild(el);
   const v=el.querySelector('video');if(v)vidObs.observe(v);
 }
 function vidSrc(p){
+  if(p.sample&&p.sample.video)return p.sample.video;
   const a=p.sample&&p.sample.alternates;
   if(a){for(const k of ['720p','480p','original']){const x=a[k];if(x&&x.urls){const m=x.urls.find(u=>u&&u.endsWith('.mp4'))||x.urls.find(Boolean);if(m)return m}}}
   return p.file.url;
@@ -208,10 +255,10 @@ async function autoc(){
   const my=++acGen;
   try{
     const u=new URL(API+'/tags/autocomplete.json');u.searchParams.set('search[name_matches]',last);u.searchParams.set('expiry','7');u.searchParams.set('_client',CLIENT);
-    const j=await (await fetch(u,{referrerPolicy:'no-referrer'})).json();
+    let j=await (await fetch(u,{referrerPolicy:'no-referrer'})).json();if(!Array.isArray(j))j=j.tags||j.results||[];
     if(my!==acGen||!Array.isArray(j)||!j.length){hideAc();return}
     const ac=$('ac');
-    ac.innerHTML=j.slice(0,6).map(t=>`<div data-n="${esc(t.name)}"><span>${esc(t.name)}</span><small>${t.post_count}</small></div>`).join('');
+    ac.innerHTML=j.slice(0,6).map(t=>`<div data-n="${esc(t.name)}"><span>${esc(t.name)}</span><small>${t.post_count??''}</small></div>`).join('');
     ac.style.display='block';
     ac.querySelectorAll('div').forEach(d=>d.onpointerdown=e=>{
       e.preventDefault();const neg=parts[parts.length-1].startsWith('-')?'-':'';
