@@ -82,6 +82,8 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
 </div>
 
 <div id="sheet"><div>
+  <h3>Media</h3>
+  <div class="row" id="media"></div>
   <h3>Rating</h3>
   <div class="row" id="rate"></div>
   <h3>Sort</h3>
@@ -109,7 +111,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('ps_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ps_'+k,JSON.stringify(v))}catch(e){}}};
 
-let st={relay:store.get('relay',''),q:store.get('q',''),rating:store.get('rating','all'),sort:store.get('sort','new'),bl:store.get('bl','gore\nscat'),saved:store.get('saved',[])};
+let st={media:store.get('media',['img','gif','vid']),relay:store.get('relay',''),q:store.get('q',''),rating:store.get('rating','all'),sort:store.get('sort','new'),bl:store.get('bl','gore\nscat'),saved:store.get('saved',[])};
 const fixRelay=v=>{v=(v||'').trim().replace(/\/+$/,'');return v&&!/^https?:\/\//i.test(v)?'https://'+v:v};
 st.relay=fixRelay(st.relay);
 const API=()=>st.relay?st.relay+'/api':'https://e621.net';
@@ -117,6 +119,7 @@ const SH='https://static1.e621.net/';
 const via=u=>st.relay&&u&&u.startsWith(SH)?st.relay+'/img/'+u.slice(SH.length):u;
 let dropped=0,posts=[],seen=new Set(),before=null,loading=false,done=false,gen=0;
 
+const MEDIA=[['img','Images',['jpg','png','webp']],['gif','GIFs',['gif']],['vid','Videos',['webm','mp4']]];
 const RATINGS=[['all','All'],['s','Safe'],['q','Questionable'],['e','Explicit']];
 const SORTS=[['new','New'],['score','Top'],['favcount','Faves'],['hot','Hot'],['random','Random']];
 
@@ -131,6 +134,10 @@ function query(){
   let q=st.q.trim();
   if(st.rating!=='all')q+=' rating:'+st.rating;
   if(st.sort!=='new')q+=' order:'+st.sort;
+  if(st.media.length&&st.media.length<MEDIA.length){
+    const ex=MEDIA.filter(m=>st.media.includes(m[0])).flatMap(m=>m[2]);
+    q+=' '+(ex.length===1?'type:'+ex[0]:ex.map(e=>'~type:'+e).join(' '));
+  }
   q+=' '+HARD.map(h=>'-'+h).join(' ');
   return q.trim();
 }
@@ -156,7 +163,7 @@ async function load(){
     const rules=blRules();let added=0;
     for(const p of list){
       if(seen.has(p.id))continue;seen.add(p.id);
-      if(!p.file||!p.file.url||hidden(p,rules)){dropped++;continue}
+      if(!p.file||!p.file.url||hidden(p,rules)||!mediaOk(p)){dropped++;continue}
       posts.push(p);render(p,posts.length-1);added++;
     }
     $('msg').textContent='';
@@ -217,6 +224,7 @@ function dbg(r){
   const n=norm(r);d.textContent='PICKED feed: '+(n.sample&&n.sample.url)+'\nPICKED full: '+n.file.url+'\n\n'+JSON.stringify(r).slice(0,2500);$('feed').before(d);
 }
 
+function mediaOk(p){if(!st.media.length||st.media.length===MEDIA.length)return true;const e=(p.file.ext||'').toLowerCase();return MEDIA.some(m=>st.media.includes(m[0])&&m[2].includes(e))}
 function isVid(p){return p.file.ext==='webm'||p.file.ext==='mp4'}
 function feedSrc(p){
   if(p.sample&&p.sample.has&&p.sample.url&&!isVid(p))return p.sample.url;
@@ -346,7 +354,15 @@ function seg(id,opts,key){
   $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{st[key]=b.dataset.v;store.set(key,st[key]);seg(id,opts,key);dirty=true});
 }
 let dirty=false;
-$('cog').onclick=()=>{seg('rate',RATINGS,'rating');seg('sort',SORTS,'sort');$('bl').value=st.bl;$('relay').value=st.relay;dirty=false;$('sheet').classList.add('open')};
+function mediaUI(){
+  $('media').innerHTML=MEDIA.map(([v,l])=>`<button data-v="${v}" class="${st.media.includes(v)?'on':''}">${l}</button>`).join('');
+  $('media').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v,has=st.media.includes(v);
+    if(has&&st.media.length===1)return;
+    st.media=has?st.media.filter(x=>x!==v):[...st.media,v];store.set('media',st.media);mediaUI();dirty=true;
+  });
+}
+$('cog').onclick=()=>{mediaUI();seg('rate',RATINGS,'rating');seg('sort',SORTS,'sort');$('bl').value=st.bl;$('relay').value=st.relay;dirty=false;$('sheet').classList.add('open')};
 $('done').onclick=()=>{
   const rv=fixRelay($('relay').value);if(rv!==st.relay){st.relay=rv;store.set('relay',rv);dirty=true}
   if($('bl').value!==st.bl){st.bl=$('bl').value;store.set('bl',st.bl);dirty=true}
