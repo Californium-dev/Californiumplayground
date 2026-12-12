@@ -203,7 +203,7 @@ function dbg(r){
   const d=document.createElement('pre');d.style.cssText='white-space:pre-wrap;word-break:break-all;font-size:11px;color:#ffb4a8;padding:10px;margin:0';
   const keys={top:Object.keys(r)};if(r.files)for(const k in r.files)keys['files.'+k]=r.files[k]&&typeof r.files[k]==='object'?Object.keys(r.files[k]):typeof r.files[k];
   keys.tags=typeof r.tags==='object'&&r.tags?(Array.isArray(r.tags)?'array':Object.keys(r.tags)):typeof r.tags;keys.score=r.score;
-  d.textContent=JSON.stringify(keys,null,1);$('feed').before(d);
+  const n=norm(r);d.textContent='PICKED feed: '+(n.sample&&n.sample.url)+'\nPICKED full: '+n.file.url+'\n\n'+JSON.stringify(r).slice(0,2500);$('feed').before(d);
 }
 
 function isVid(p){return p.file.ext==='webm'||p.file.ext==='mp4'}
