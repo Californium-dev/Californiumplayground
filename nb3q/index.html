@@ -107,7 +107,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(k,d){try{const v=localStorage.getItem('ps_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ps_'+k,JSON.stringify(v))}catch(e){}}};
 
 let st={q:store.get('q',''),rating:store.get('rating','all'),sort:store.get('sort','new'),bl:store.get('bl','gore\nscat'),saved:store.get('saved',[])};
-let posts=[],seen=new Set(),before=null,loading=false,done=false,gen=0;
+let dropped=0,posts=[],seen=new Set(),before=null,loading=false,done=false,gen=0;
 
 const RATINGS=[['all','All'],['s','Safe'],['q','Questionable'],['e','Explicit']];
 const SORTS=[['new','New'],['score','Top'],['favcount','Faves'],['hot','Hot'],['random','Random']];
@@ -140,12 +140,14 @@ async function load(){
     const j=await r.json();
     if(my!==gen)return;
     const list=j.posts||[];
-    if(!list.length){done=true;$('msg').textContent=posts.length?'That’s everything.':'Nothing found.';return}
+    if(!list.length){done=true;
+      if(posts.length){$('msg').textContent='That’s everything.';return}
+      $('msg').innerHTML='Nothing found.<br><small>e621 returned '+(Array.isArray(j.posts)?'0 posts':'no post list')+' · filtered '+dropped+'</small><br><small style="word-break:break-all">'+esc(query())+'</small><br><br><a style="color:var(--acc)" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">Open raw API response</a>';return}
     if(st.sort==='new')before=list[list.length-1].id;else before=(before||1)+1;
     const rules=blRules();let added=0;
     for(const p of list){
       if(seen.has(p.id))continue;seen.add(p.id);
-      if(!p.file||!p.file.url||hidden(p,rules))continue;
+      if(!p.file||!p.file.url||hidden(p,rules)){dropped++;continue}
       posts.push(p);render(p,posts.length-1);added++;
     }
     $('msg').textContent='';
@@ -189,7 +191,7 @@ const more=new IntersectionObserver(es=>{if(es[0].isIntersecting)load()},{rootMa
 more.observe($('msg'));
 
 function reset(){
-  gen++;posts=[];seen.clear();before=null;done=false;loading=false;
+  gen++;dropped=0;posts=[];seen.clear();before=null;done=false;loading=false;
   $('feed').innerHTML='';scrollTo(0,0);store.set('q',st.q);load();
 }
 
