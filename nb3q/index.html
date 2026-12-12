@@ -109,6 +109,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(k,d){try{const v=localStorage.getItem('ps_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ps_'+k,JSON.stringify(v))}catch(e){}}};
 
 let st={relay:store.get('relay',''),q:store.get('q',''),rating:store.get('rating','all'),sort:store.get('sort','new'),bl:store.get('bl','gore\nscat'),saved:store.get('saved',[])};
+const fixRelay=v=>{v=(v||'').trim().replace(/\/+$/,'');return v&&!/^https?:\/\//i.test(v)?'https://'+v:v};
+st.relay=fixRelay(st.relay);
 const API=()=>st.relay?st.relay+'/api':'https://e621.net';
 const SH='https://static1.e621.net/';
 const via=u=>st.relay&&u&&u.startsWith(SH)?st.relay+'/img/'+u.slice(SH.length):u;
@@ -136,7 +138,7 @@ async function load(){
   if(loading||done)return;
   loading=true;const my=gen;
   $('msg').textContent='Loading…';
-  const u=new URL(API()+'/posts.json');
+  let u;try{u=new URL(API()+'/posts.json')}catch(e){$('msg').textContent='Relay address looks wrong. Check it in ⚙︎.';loading=false;return}
   u.searchParams.set('tags',query());u.searchParams.set('limit','40');u.searchParams.set('_client',CLIENT);
   if(before!=null)u.searchParams.set('page',st.sort==='new'?'b'+before:String(before));
   try{
@@ -310,7 +312,7 @@ function seg(id,opts,key){
 let dirty=false;
 $('cog').onclick=()=>{seg('rate',RATINGS,'rating');seg('sort',SORTS,'sort');$('bl').value=st.bl;$('relay').value=st.relay;dirty=false;$('sheet').classList.add('open')};
 $('done').onclick=()=>{
-  const rv=$('relay').value.trim().replace(/\/+$/,'');if(rv!==st.relay){st.relay=rv;store.set('relay',rv);dirty=true}
+  const rv=fixRelay($('relay').value);if(rv!==st.relay){st.relay=rv;store.set('relay',rv);dirty=true}
   if($('bl').value!==st.bl){st.bl=$('bl').value;store.set('bl',st.bl);dirty=true}
   $('sheet').classList.remove('open');if(dirty)reset();
 };
