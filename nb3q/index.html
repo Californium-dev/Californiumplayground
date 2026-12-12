@@ -43,6 +43,7 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
 #vmedia{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pan-x pan-y pinch-zoom}
 #vmedia img,#vmedia video{max-width:100%;max-height:100%;will-change:transform}
 #vbar,#vtags{transition:opacity .15s}
+#vpools{display:flex;gap:8px;padding:8px 10px 0;background:#0b0e14;overflow-x:auto}#vpools:empty{display:none}#vpools button{flex:none;border-color:var(--acc);color:var(--acc)}
 #vbar{display:flex;gap:8px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:#0b0e14}
 #vbar button{flex:1}
 #vtags{max-height:38vh;overflow:auto;overscroll-behavior:contain;padding:10px;background:#0b0e14;border-top:1px solid var(--line);display:none}
@@ -74,6 +75,7 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
 <div id="view">
   <div id="vmedia"></div>
   <div id="vtags"></div>
+  <div id="vpools"></div>
   <div id="vbar">
     <button id="vclose">Close</button>
     <button id="vtagbtn">Tags</button>
@@ -130,8 +132,10 @@ function hidden(p,rules){
   if(HARD.some(h=>t.has(h)))return true;
   return rules.some(r=>r.every(x=>x.startsWith('-')?!t.has(x.slice(1)):t.has(x)));
 }
+const poolMode=()=>/^pool:\d+$/.test(st.q.trim());
 function query(){
   let q=st.q.trim();
+  if(poolMode())return (q+' order:id '+HARD.map(h=>'-'+h).join(' ')).trim();
   if(st.rating!=='all')q+=' rating:'+st.rating;
   if(st.sort!=='new')q+=' order:'+st.sort;
   if(st.media.length&&st.media.length<MEDIA.length){
@@ -148,7 +152,8 @@ async function load(){
   $('msg').textContent='Loading…';
   let u;try{u=new URL(API()+'/posts.json')}catch(e){$('msg').textContent='Relay address looks wrong. Check it in ⚙︎.';loading=false;return}
   u.searchParams.set('tags',query());u.searchParams.set('limit','40');u.searchParams.set('_client',CLIENT);
-  if(before!=null)u.searchParams.set('page',st.sort==='new'?'b'+before:String(before));
+  const bPage=st.sort==='new'&&!poolMode();
+  if(before!=null)u.searchParams.set('page',bPage?'b'+before:String(before));
   try{
     const r=await fetch(u);
     if(!r.ok)throw new Error(st.relay&&(r.status===429||r.status===403)?'relay daily limit or block, HTTP '+r.status+'. Limit resets 01:00':'HTTP '+r.status);
@@ -159,11 +164,11 @@ async function load(){
     if(!list.length){done=true;
       if(posts.length){$('msg').textContent='That’s everything.';return}
       $('msg').innerHTML='Nothing found.<br><small>e621 returned '+((Array.isArray(j)||Array.isArray(j.posts))?'0 posts':'no post list')+' · filtered '+dropped+'</small><br><small style="word-break:break-all;color:#ffb4a8">'+esc(JSON.stringify(j).slice(0,400))+'</small><br><small style="word-break:break-all">'+esc(query())+'</small><br><br><a style="color:var(--acc)" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">Open raw API response</a>';return}
-    if(st.sort==='new')before=list[list.length-1].id;else before=(before||1)+1;
+    if(bPage)before=list[list.length-1].id;else before=(before||1)+1;
     const rules=blRules();let added=0;
     for(const p of list){
       if(seen.has(p.id))continue;seen.add(p.id);
-      if(!p.file||!p.file.url||hidden(p,rules)||!mediaOk(p)){dropped++;continue}
+      if(!p.file||!p.file.url||hidden(p,rules)||(!poolMode()&&!mediaOk(p))){dropped++;continue}
       posts.push(p);render(p,posts.length-1);added++;
     }
     $('msg').textContent='';
@@ -214,6 +219,7 @@ function norm(p){
     tags:tagObj(p.tags),
     score:typeof sc==='number'?{total:sc}:{total:(sc&&sc.total)||0},
     fav_count:stt.fav_count??p.fav_count??0,
+    pools:Array.isArray(p.pools)?p.pools.map(x=>typeof x==='object'?x.id:x).filter(Boolean):[],
     rating:p.rating
   };
 }
@@ -307,6 +313,8 @@ function openView(p){
   $('vmedia').innerHTML=isVid(p)?`<video src="${esc(via(vidSrc(p)))}" controls autoplay loop playsinline></video>`:(()=>{const f=(p.full&&p.full.length?p.full:[p.file.url]).map(via);return `<img src="${esc(f[0])}" data-alt="${esc(JSON.stringify(f.slice(1)))}" onerror="nextSrc(this)" alt="">`})();
   const cats=['artist','character','copyright','species','general','meta','lore'];
   $('vtags').innerHTML=cats.filter(c=>(p.tags[c]||[]).length).map(c=>`<h4>${c}</h4>`+p.tags[c].map(t=>`<span data-t="${esc(t)}">${esc(t.replace(/_/g,' '))}</span>`).join('')).join('');
+  const pl=p.pools||[];
+  $('vpools').innerHTML=pl.map((id,i)=>`<button data-p="${esc(id)}">Collection${pl.length>1?' '+(i+1):''} →</button>`).join('');
   $('vtags').classList.remove('open');$('view').classList.add('open');lock();
   history.pushState({v:1},'');
 }
@@ -314,7 +322,7 @@ function closeView(){if($('view').classList.contains('open'))unlock();$('view').
 // swipe down to dismiss
 const vm=$('vmedia'),vw=$('view');
 let sy=null,sx=0,dy=0,t0=0,drag=false;
-function resetDrag(){vw.style.background='';$('vbar').style.opacity='';$('vtags').style.opacity='';const m=vm.firstElementChild;if(m){m.style.transition='';m.style.transform=''}}
+function resetDrag(){vw.style.background='';$('vbar').style.opacity='';$('vtags').style.opacity='';$('vpools').style.opacity='';const m=vm.firstElementChild;if(m){m.style.transition='';m.style.transform=''}}
 vm.addEventListener('touchstart',e=>{
   if(e.touches.length!==1||(window.visualViewport&&visualViewport.scale>1.01)){sy=null;return}
   sy=e.touches[0].clientY;sx=e.touches[0].clientX;t0=Date.now();drag=false;dy=0;
@@ -333,9 +341,9 @@ vm.addEventListener('touchmove',e=>{
   m.style.transition='none';
   m.style.transform=`translate(${x*.3}px,${dy}px) scale(${1-Math.min(dy/1500,.2)})`;
   const a=Math.max(0,1-dy/350);
-  vw.style.background=`rgba(0,0,0,${a})`;$('vbar').style.opacity=a;$('vtags').style.opacity=a;
+  vw.style.background=`rgba(0,0,0,${a})`;$('vbar').style.opacity=a;$('vtags').style.opacity=a;$('vpools').style.opacity=a;
 },{passive:false});
-function snap(){const m=vm.firstElementChild;if(m){m.style.transition='transform .2s ease';m.style.transform=''}vw.style.background='';$('vbar').style.opacity='';$('vtags').style.opacity='';drag=false}
+function snap(){const m=vm.firstElementChild;if(m){m.style.transition='transform .2s ease';m.style.transform=''}vw.style.background='';$('vbar').style.opacity='';$('vtags').style.opacity='';$('vpools').style.opacity='';drag=false}
 vm.addEventListener('touchend',()=>{
   if(sy==null||!drag){sy=null;return}
   sy=null;const v=dy/Math.max(1,Date.now()-t0);
@@ -348,6 +356,7 @@ vm.addEventListener('touchend',()=>{
 vm.addEventListener('touchcancel',()=>{if(drag)snap();sy=null},{passive:true});
 $('vclose').onclick=()=>history.back();
 addEventListener('popstate',()=>{if(cur)closeView()});
+$('vpools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.q='pool:'+b.dataset.p;q.value=st.q;history.back();setTimeout(()=>{chips();reset()},50)});
 $('vtagbtn').onclick=()=>$('vtags').classList.toggle('open');
 $('vopen').onclick=()=>{if(cur)window.open('https://e621.net/posts/'+cur.id,'_blank','noopener')};
 $('vtags').addEventListener('click',e=>{const s=e.target.closest('span');if(!s)return;st.q=s.dataset.t;q.value=st.q;history.back();setTimeout(()=>{chips();reset()},50)});
