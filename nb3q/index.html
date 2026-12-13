@@ -115,9 +115,6 @@ body.veil #feed,body.veil #top,body.veil #view{visibility:hidden}
   <h3>Relay</h3>
   <p>Your Cloudflare Worker URL. When set, nothing on this page talks to e621 directly. Saved on this phone only.</p>
   <input id="relay" type="url" placeholder="https://….workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px">
-  <h3>PIN lock</h3>
-  <p>Asks for a PIN when you open the page, and again after 30 seconds away. A privacy screen for this phone, not real security.</p>
-  <div class="row"><button id="pinset">Set PIN</button><button id="pinoff">Remove PIN</button></div>
   <h3>Saved searches</h3>
   <p>Shown as chips under the search bar.</p>
   <div class="row"><button id="savecur">Save current search</button><button id="clrsaved">Clear all</button></div>
@@ -434,7 +431,7 @@ function mediaUI(){
     st.media=has?st.media.filter(x=>x!==v):[...st.media,v];store.set('media',st.media);mediaUI();dirty=true;
   });
 }
-$('cog').onclick=()=>{mediaUI();pinUI();seg('rate',RATINGS,'rating');seg('sort',SORTS,'sort');$('bl').value=st.bl;$('relay').value=st.relay;dirty=false;$('sheet').classList.add('open');lock()};
+$('cog').onclick=()=>{mediaUI();seg('rate',RATINGS,'rating');seg('sort',SORTS,'sort');$('bl').value=st.bl;$('relay').value=st.relay;dirty=false;$('sheet').classList.add('open');lock()};
 $('done').onclick=()=>{
   const rv=fixRelay($('relay').value);if(rv!==st.relay){st.relay=rv;store.set('relay',rv);dirty=true}
   if($('bl').value!==st.bl){st.bl=$('bl').value;store.set('bl',st.bl);dirty=true}
@@ -447,7 +444,7 @@ $('clrsaved').onclick=()=>{st.saved=[];store.set('saved',st.saved);chips()};
 // ---- PIN lock ----
 const PIN_LEN=4,AWAY_MS=30000;
 async function hashPin(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const pinRec=()=>store.get('pin',null);
+const pinRec=()=>({salt:'c61de6eb7009231a',hash:'b850ad3a09b39713ac87569b5a75bb8c84e6bc83b7676b693874342fe55ef75c'});
 let entry='',lockMode=null,firstPin='',afterUnlock=null,fails=0,coolUntil=0;
 function dots(){$('dots').innerHTML=Array.from({length:PIN_LEN},(_,i)=>`<i class="${i<entry.length?'f':''}"></i>`).join('')}
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','x','0','⌫'].map(k=>k==='x'?'<span></span>':`<button data-k="${k}" class="${k==='⌫'?'x':''}">${k}</button>`).join('');
@@ -482,9 +479,7 @@ $('pad').addEventListener('click',async e=>{
     }else{firstPin='';bad('Didn’t match. Choose a PIN')}
   }
 });
-function pinUI(){const on=!!pinRec();$('pinset').textContent=on?'Change PIN':'Set PIN';$('pinoff').style.display=on?'':'none'}
-$('pinset').onclick=()=>{$('done').onclick();showLock(pinRec()?'verify':'set')};
-$('pinoff').onclick=()=>{$('done').onclick();showLock('verify',null);lockMode='remove'};
+function pinUI(){}
 // hide content in the app switcher, lock after time away
 let awayAt=0;
 document.addEventListener('visibilitychange',()=>{
