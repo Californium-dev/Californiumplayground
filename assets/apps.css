@@ -12,15 +12,17 @@
 #bye.open{display:flex}
 
 /* Sweeper */
-.sw-top{display:flex;justify-content:space-between;align-items:center;padding:6px;margin-bottom:8px;background:var(--win)}
-.sw-led{background:#000;color:#ff2a3d;font:28px/1 "VT323",monospace;padding:2px 6px;min-width:52px;text-align:right;letter-spacing:.06em}
-.sw-face{width:42px;height:42px;padding:5px;cursor:pointer}
+.sw-top{display:flex;justify-content:space-between;align-items:center;padding:5px;margin-bottom:6px;background:var(--win)}
+.sw-led{background:#000;color:#ff2a3d;font:700 20px/1 "Courier New",ui-monospace,monospace;padding:3px 5px;min-width:46px;text-align:right}
+.sw-face{width:34px;height:34px;padding:4px;cursor:pointer}
 .sw-face img{width:100%;height:100%;object-fit:contain;display:block}
 .sw-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.sw-grid button{aspect-ratio:1;padding:0;font:700 19px/1 Tahoma,Verdana,Arial,sans-serif;color:var(--ink);cursor:pointer;min-height:0}
+.sw-grid button{aspect-ratio:1;padding:0;font:700 15px/1 Tahoma,Verdana,Arial,sans-serif;color:var(--ink);cursor:pointer;min-height:0}
 .sw-grid button.open{background:#d9d3d1;border:1px solid #a9a1a0;box-shadow:none}
 .sw-grid button.boom{background:#ff2a3d}
-.sw-mode{margin-top:8px;display:flex;gap:8px;align-items:center;font-size:14px}
+.sw-mode{margin-top:6px;display:flex;gap:8px;align-items:center;font-size:12px;color:#444}
+.sw-mode .btn{min-height:32px;padding:0 10px;font-size:13px;white-space:nowrap}
+#w-sweep{width:100%;max-width:320px;justify-self:center}
 .n1{color:#0b3fd6}.n2{color:#006b1f}.n3{color:#d10f0f}.n4{color:#1e1b8f}.n5{color:#7a1f2b}.n6{color:#0e7490}.n7{color:#000}.n8{color:#555}
 
 /* Doodle */

@@ -8,7 +8,7 @@
 <meta name="description" content="Calcerium, element 252. Small things, built anywhere.">
 <link rel="icon" href="/art/favicon.png">
 <link rel="apple-touch-icon" href="/art/icon-180.png">
-<link rel="stylesheet" href="/assets/apps.css?v=1797185413">
+<link rel="stylesheet" href="/assets/apps.css?v=1797185513">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,7 @@ a{color:inherit}
 <div class="tick" aria-hidden="true"><div class="track"><span id="t1"></span><span id="t2"></span></div></div>
 
 <style>
-main{max-width:560px;margin:0 auto;padding:100px 14px 30px;display:grid;gap:18px;position:relative}
+main{max-width:560px;margin:0 auto;padding:100px 14px 30px;display:grid;gap:18px;position:relative;z-index:2}
 .window{padding:3px;position:relative}
 .bar{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 7px;background:linear-gradient(90deg,var(--t1),var(--t2));color:#fff;font-weight:700;font-size:14px}
 .bar.idle{background:linear-gradient(90deg,#77706e,#b3acaa)}
@@ -258,6 +258,6 @@ function clock(){const d=new Date();$('clock').textContent=pad(d.getHours())+':'
 clock();setInterval(clock,10000);
 }
 </script>
-<script src="/assets/apps.js?v=1797185413"></script>
+<script src="/assets/apps.js?v=1797185513"></script>
 </body>
 </html>

@@ -47,7 +47,7 @@ const sweep=(()=>{
   const N=9,M=10,root=$('sw');if(!root)return{ensure(){}};
   root.innerHTML=`<div class="sw-top sunk"><div class="sw-led" id="sw-left">010</div><button class="sw-face bevel" id="sw-face" aria-label="New game"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" style="width:100%;height:100%;display:block"><path fill="#000" d="M7 2h2v1H7zM5 3h6v1H5zM4 4h8v8H4zM5 12h6v1H5zM7 13h2v1H7zM2 7h2v2H2zM12 7h2v2h-2zM3 3h1v1H3zM12 3h1v1h-1zM3 12h1v1H3zM12 12h1v1h-1z"/><path fill="#fff" d="M6 5h2v2H6z"/></svg></button><div class="sw-led" id="sw-time">000</div></div>
   <div class="sw-grid sunk" id="sw-grid"></div>
-  <div class="sw-mode"><button class="btn bevel" id="sw-flag">Flag mode: off</button><span>long-press or right-click also flags</span></div>`;
+  <div class="sw-mode"><button class="btn bevel" id="sw-flag">Flag: off</button><span>or long-press / right-click</span></div>`;
   let cells,started,over,flagMode=false,t0=0,tick=null,built=false;
   const grid=$('sw-grid');
   const pad=n=>String(Math.max(0,Math.min(999,n))).padStart(3,'0');
@@ -91,7 +91,7 @@ const sweep=(()=>{
   grid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||lpFired)return;act(+b.dataset.i,flagMode)});
   grid.addEventListener('contextmenu',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();act(+b.dataset.i,true)});
   $('sw-face').onclick=reset;
-  $('sw-flag').onclick=()=>{flagMode=!flagMode;$('sw-flag').textContent='Flag mode: '+(flagMode?'on':'off');$('sw-flag').classList.toggle('on',flagMode)};
+  $('sw-flag').onclick=()=>{flagMode=!flagMode;$('sw-flag').textContent='Flag: '+(flagMode?'on':'off');$('sw-flag').classList.toggle('on',flagMode)};
   return{ensure(){if(!built)reset()}};
 })();
 sweep.ensure();
