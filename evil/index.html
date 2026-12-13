@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Calcerium (evil)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/art/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/y2k.css">
+<style>
+/* evil overrides of the shared look */
+:root{--d1:#120004;--d2:#000;--win:#2b2627;--hi:#6b5f61;--lo:#0d0b0b;--dk:#000;--t1:#000;--t2:#b3001b;--coral:#ff2a3d;--gold:#ff2a3d;--ink:#f1e6e7}
+body{background:repeating-linear-gradient(0deg,rgba(255,0,40,.045) 0 1px,transparent 1px 3px),radial-gradient(120% 80% at 80% 100%,#3a0008 0%,#120004 40%,#000 100%) fixed;background-color:#000}
+.bevel{box-shadow:inset -2px -2px 0 #000,inset 2px 2px 0 #4a3f41}
+.tick{color:#ff2a3d;border-bottom-color:#ff2a3d}
+.tick b{color:#fff}
+.track{animation-direction:reverse}
+.bar{background:linear-gradient(90deg,var(--t2),#000)}
+.bar a,.bar button{color:var(--ink)}
+.spark svg path{fill:#ff2a3d}
+.files{background:#140f10}
+.files small{color:#a99}
+.task .here,.clock,.start{color:var(--ink)}
+/* glitchy title */
+.gl{position:relative;display:inline-block}
+.gl::before,.gl::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none}
+.gl::before{color:#0ff;transform:translate(-2px,0);clip-path:inset(0 0 55% 0);opacity:.35;mix-blend-mode:screen;animation:g1 2.4s steps(1) infinite}
+.gl::after{color:#ff2a3d;transform:translate(2px,0);clip-path:inset(55% 0 0 0);opacity:.45;mix-blend-mode:screen;animation:g2 3.1s steps(1) infinite}
+@keyframes g1{0%,90%{transform:translate(-2px,0)}92%{transform:translate(-6px,-1px)}95%{transform:translate(3px,1px)}}
+@keyframes g2{0%,85%{transform:translate(2px,0)}88%{transform:translate(7px,1px)}93%{transform:translate(-4px,0)}}
+.hero{display:flex;gap:16px;align-items:center}
+.el{width:118px;height:118px;flex:none;background:#0a0708;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;position:relative;color:#f1e6e7}
+.el small{font-family:"VT323",monospace;font-size:24px;line-height:1;color:#ff2a3d}
+.el b{font-family:"Pixelify Sans",monospace;font-size:54px;line-height:.9;font-weight:700}
+.el i{font-style:normal;font-family:"VT323",monospace;font-size:18px;line-height:1;color:#a99}
+.el::after{content:"EVIL!";position:absolute;top:-10px;right:-14px;background:#ff2a3d;color:#000;border:2px solid #000;font:700 12px/1 Tahoma,sans-serif;padding:3px 5px;transform:rotate(-12deg)}
+h1{font-family:"Pixelify Sans",monospace;font-size:clamp(24px,7vw,38px);line-height:1;margin:0 0 6px;font-weight:700;overflow-wrap:anywhere}
+.hero p{margin:0;font-size:15px;color:#cbb}
+.stats{margin-top:14px;background:#0a0708;padding:8px 10px;font-family:"VT323",monospace;font-size:20px;line-height:1.15;display:grid;grid-template-columns:auto 1fr;gap:0 14px;color:#f1e6e7}
+.stats dt{color:#ff2a3d}
+.stats dd{margin:0}
+.peek{position:absolute;right:64px;top:-100px;width:90px;z-index:2;pointer-events:none;transform:scaleX(-1);filter:grayscale(1) contrast(1.4) brightness(.8) drop-shadow(0 0 6px #ff2a3d)}
+.wrap{padding-top:100px}
+/* error popup */
+#err{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.4)}
+#err.open{display:flex}
+#err .window{width:100%;max-width:340px}
+#err .msg{display:flex;gap:12px;align-items:flex-start;padding:16px}
+#err .x{width:34px;height:34px;flex:none;border-radius:50%;background:#ff2a3d;color:#000;display:flex;align-items:center;justify-content:center;font:700 20px Tahoma,sans-serif;border:2px solid #000}
+#err .row{display:flex;gap:8px;justify-content:center;padding:0 16px 16px}
+.btn{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="tick" aria-hidden="true"><div class="track"><span id="t1"></span><span id="t2"></span></div></div>
+<main class="wrap">
+<section class="window bevel" id="w-main">
+  <img class="peek" src="/art/ragoon-smug.webp" alt="" aria-hidden="true">
+  <div class="bar"><span>calcerium_evil.exe (Not Responding)</span><button class="bevel" data-err aria-label="Minimize">_</button><button class="bevel" data-err aria-label="Close">×</button></div>
+  <div class="body">
+    <div class="hero">
+      <div class="el sunk" aria-hidden="true"><small>-252</small><b>Cc</b><i>Calcerium</i></div>
+      <div><h1 class="gl" data-t="Calcerium (evil)">Calcerium (evil)</h1><p>Small things, broken anywhere.</p></div>
+    </div>
+    <dl class="stats sunk">
+      <dt>atomic no.</dt><dd>-252</dd>
+      <dt>symbol</dt><dd>Cc (backwards)</dd>
+      <dt>state</dt><dd>deeply unstable</dd>
+      <dt>half-life</dt><dd>until you look away</dd>
+    </dl>
+  </div>
+</section>
+<section class="window bevel">
+  <div class="bar"><span>C:\calcerium\evil\links</span><button class="bevel" data-err aria-label="Close">×</button></div>
+  <div class="body" style="padding:10px"><ul class="files sunk">
+    <li><a href="/"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ff2a3d" d="M1 3h5l1 1h8v10H1z"/><path fill="#5a0010" d="M1 13h14v1H1zM14 4h1v10h-1z"/><path fill="#000" d="M1 3h5v1H1zM6 3h1v1H6zM7 4h8v1H7zM0 4h1v10H0zM15 4h1v10h-1zM1 14h14v1H1z"/></svg><span><b>escape.lnk</b><small>back to the nice one</small></span></a></li>
+  </ul></div>
+</section>
+</main>
+<div id="err" role="dialog" aria-modal="true" aria-labelledby="errt">
+  <section class="window bevel">
+    <div class="bar"><span id="errt">calcerium_evil.exe</span></div>
+    <div class="msg"><div class="x" aria-hidden="true">×</div><div id="errmsg"></div></div>
+    <div class="row"><button class="btn bevel" id="ok1">OK</button><button class="btn bevel" id="ok2">Also OK</button></div>
+  </section>
+</div>
+<div class="task bevel">
+  <a class="start bevel" href="/"><img src="/art/ragoon-smug.webp" alt="" style="transform:scaleX(-1);filter:grayscale(1) contrast(1.3)">Stop</a>
+  <div class="here sunk">1 window not responding</div>
+  <div class="clock sunk" id="clock"></div>
+</div>
+<script>
+{
+const msgs=[
+  'calcerium_evil.exe has performed an illegal operation and will not be shut down.',
+  'Cannot close. Window is having too much fun.',
+  'Access denied. Try being nicer.',
+  'Error 252: closing is not supported in this dimension.',
+  'This window is load-bearing.'
+];
+let n=0;
+const err=document.getElementById('err'),m=document.getElementById('errmsg');
+document.addEventListener('click',e=>{if(e.target.closest('[data-err]')){m.textContent=msgs[n++%msgs.length];err.classList.add('open');document.getElementById('ok1').focus()}});
+['ok1','ok2'].forEach(id=>document.getElementById(id).onclick=()=>err.classList.remove('open'));
+}
+</script>
+<script src="/assets/y2k.js"></script>
+<script>
+// evil ticker text
+{const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const t='*~* WELCOME TO CALCERIUM (EVIL) *~* ELEMENT -252 *~* FOOD IS FOREVER *~* PLASTICS ARE TEMPORARY *~* SMALL THINGS, BROKEN ANYWHERE </3 *~* SITE UNDER DESTRUCTION ';
+const tk=esc(t).replace(/\*~\*/g,'<b>*~*</b>');document.getElementById('t1').innerHTML=document.getElementById('t2').innerHTML=tk+tk;}
+</script>
+</body>
+</html>
