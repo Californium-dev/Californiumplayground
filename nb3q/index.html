@@ -386,15 +386,17 @@ function unlock(){if(!locks||--locks)return;Object.assign(document.body.style,{p
 let cur=null;
 $('feed').addEventListener('click',e=>{if(Date.now()<tapBlock||document.activeElement===q)return;const el=e.target.closest('.p');if(!el)return;const v=el.querySelector('video');
   if(v&&e.target.closest('.play')){document.querySelectorAll('#feed video').forEach(o=>{if(o!==v)o.pause()});v.play().catch(()=>{});return}
-  if(v&&el.classList.contains('playing')&&e.target===v){v.pause();return}
+  if(v&&el.classList.contains('playing')){const t=v.currentTime;v.pause();openView(posts[el.dataset.i],{t,play:true});return}
   openView(posts[el.dataset.i])});
-function openView(p){
+function openView(p,opt){
   cur=p;document.querySelectorAll('#feed video').forEach(v=>v.pause());
   $('vmedia').innerHTML=isVid(p)?`<video src="${esc(via(vidSrc(p)))}" poster="${esc(via(p.poster||''))}" controls loop playsinline preload="metadata"></video>`:(()=>{const f=(p.full&&p.full.length?p.full:[p.file.url]).map(via);return `<img src="${esc(f[0])}" data-alt="${esc(JSON.stringify(f.slice(1)))}" onerror="nextSrc(this)" alt="">`})();
   const cats=['artist','character','copyright','species','general','meta','lore'];
   $('vtags').innerHTML=cats.filter(c=>(p.tags[c]||[]).length).map(c=>`<h4>${c}</h4>`+p.tags[c].map(t=>`<span data-t="${esc(t)}">${esc(t.replace(/_/g,' '))}</span>`).join('')).join('');
   const pl=p.pools||[];
   $('vpools').innerHTML=pl.map((id,i)=>`<button data-p="${esc(id)}">Collection${pl.length>1?' '+(i+1):''} →</button>`).join('');
+  const vv=$('vmedia').querySelector('video');
+  if(vv&&opt&&opt.play){vv.preload='auto';const go=()=>{try{vv.currentTime=opt.t||0}catch(e){}vv.play().catch(()=>{})};if(vv.readyState>=1)go();else vv.addEventListener('loadedmetadata',go,{once:true});vv.load&&vv.readyState<1&&vv.load()}
   $('vfav').classList.toggle('on',isFav(p.id));$('vfav').textContent=isFav(p.id)?'♥':'♡';
   $('vtags').classList.remove('open');$('view').classList.add('open');lock();
   history.pushState({v:1},'');
