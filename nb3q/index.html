@@ -94,6 +94,9 @@ html{scroll-padding-top:70px}
 #feed.grid .p img{width:100%;height:100%;object-fit:cover}
 #feed.grid .ph{grid-column:1/-1}
 #feed.grid .badge{top:auto;bottom:4px;right:4px;font-size:11px;padding:1px 5px}
+#vtags span.c-artist{color:#f2ac08}#vtags span.c-contributor{color:#c0c0c0}#vtags span.c-copyright{color:#dd00dd}
+#vtags span.c-character{color:#00aa00}#vtags span.c-species{color:#ed5d1f}#vtags span.c-general{color:#b4c7d9}
+#vtags span.c-meta{color:#ffffff}#vtags span.c-lore{color:#228822}#vtags span.c-invalid{color:#ff3d3d}
 </style>
 </head>
 <body>
@@ -405,8 +408,7 @@ let vctx=null;
 function showPost(p,opt){
   cur=p;document.querySelectorAll('#feed video, #vmedia video').forEach(v=>v.pause());
   $('vmedia').innerHTML=isVid(p)?`<video src="${esc(via(vidSrc(p)))}" poster="${esc(via(p.poster||''))}" controls loop playsinline preload="metadata"></video>`:(()=>{const f=(p.full&&p.full.length?p.full:[p.file.url]).map(via);return `<img src="${esc(f[0])}" data-alt="${esc(JSON.stringify(f.slice(1)))}" onerror="nextSrc(this)" alt="">`})();
-  const cats=['artist','character','copyright','species','general','meta','lore'];
-  $('vtags').innerHTML=cats.filter(c=>(p.tags[c]||[]).length).map(c=>`<h4>${c}</h4>`+p.tags[c].map(t=>`<span data-t="${esc(t)}">${esc(t.replace(/_/g,' '))}</span>`).join('')).join('');
+  renderTags(p);
   const pl=p.pools||[];
   $('vpools').innerHTML=pl.map((id,i)=>`<button data-p="${esc(id)}">Collection${pl.length>1?' '+(i+1):''} →</button>`).join('');
   const vv=$('vmedia').querySelector('video');
@@ -631,6 +633,43 @@ $('layb').onclick=()=>{
   if(mode==='feed'){const el=$('feed').querySelector(`.p[data-i="${idx}"]`);if(el)el.scrollIntoView({block:'start'})}
 };
 layIcon();
+
+// ---------- tag categories (e621 order + colours) ----------
+const CATS=['general','artist','contributor','copyright','character','species','invalid','meta','lore'];
+const ORDER=['artist','contributor','copyright','character','species','general','meta','lore','invalid'];
+let TCAT=store.get('tcat',{});
+function catName(c){if(typeof c==='number')return CATS[c]||'general';c=String(c||'general').toLowerCase();return CATS.includes(c)?c:/^\d+$/.test(c)?(CATS[+c]||'general'):'general'}
+function groups(p){
+  const keys=Object.keys(p.tags||{}).filter(k=>(p.tags[k]||[]).length);
+  if(keys.length>1||(keys.length===1&&keys[0]!=='general'))return Object.fromEntries(keys.map(k=>[catName(k),p.tags[k]]));
+  const all=(p.tags&&p.tags.general)||[],g={};
+  for(const t of all){const c=TCAT[t]||'general';(g[c]=g[c]||[]).push(t)}
+  return g;
+}
+function renderTags(p){
+  const g=groups(p);
+  $('vtags').innerHTML=ORDER.filter(c=>(g[c]||[]).length).map(c=>`<h4>${c}</h4>`+g[c].map(t=>`<span class="c-${c}" data-t="${esc(t)}">${esc(t.replace(/_/g,' '))}</span>`).join('')).join('');
+  const flat=(p.tags&&p.tags.general)||[];
+  if(Object.keys(p.tags||{}).length===1&&flat.some(t=>!(t in TCAT)))loadCats(flat).then(ok=>{if(ok&&cur&&cur.id===p.id)renderTags(p)});
+}
+let catBusy=null,catFail=0;
+async function loadCats(tags){
+  if(catBusy||Date.now()<catFail)return false;
+  const miss=[...new Set(tags.filter(t=>!(t in TCAT)))];if(!miss.length)return true;
+  catBusy=true;
+  try{
+    for(let k=0;k<miss.length;k+=80){
+      const chunk=miss.slice(k,k+80),u=new URL(API()+'/tags.json');
+      u.searchParams.set('search[name]',chunk.join(','));u.searchParams.set('limit','320');u.searchParams.set('_client',CLIENT);
+      const r=await fetch(u);if(!r.ok){catFail=Date.now()+300000;return false}
+      let j=await r.json();if(!Array.isArray(j))j=j.tags||[];
+      for(const t of j)if(t&&t.name)TCAT[t.name]=catName(t.category??t.category_name);
+      for(const t of chunk)if(!(t in TCAT))TCAT[t]='general';
+    }
+    if(Object.keys(TCAT).length>20000)TCAT={};
+    store.set('tcat',TCAT);return true;
+  }catch(e){return false}finally{catBusy=null}
+}
 function pinUI(){}
 // hide content in the app switcher, lock after time away
 let awayAt=0;
