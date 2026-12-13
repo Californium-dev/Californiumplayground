@@ -85,6 +85,9 @@ body.veil #feed,body.veil #top,body.veil #view{visibility:hidden}
 #favs div span{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.65);font-size:11px;padding:1px 5px;border-radius:4px}
 .empty{color:var(--dim);font-size:15px;padding:18px 0}
 #vfav.on{color:#ff6b8b;border-color:#ff6b8b}
+.play{position:absolute;left:50%;top:calc(50% - 18px);transform:translate(-50%,-50%);width:72px;height:72px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(60,60,60,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.play::before{content:"";position:absolute;left:29px;top:22px;border-style:solid;border-width:14px 0 14px 23px;border-color:transparent transparent transparent rgba(255,255,255,.92)}
+.p.playing .play{display:none}
 </style>
 </head>
 <body>
@@ -316,7 +319,7 @@ function render(p,i){
   let media;
   if(isVid(p)){
     const poster=via(p.poster||(p.preview&&p.preview.url)||'');
-    media=`<video src="${esc(via(vidSrc(p)))}" poster="${esc(poster)}" muted loop playsinline preload="none" style="aspect-ratio:${w}/${h}"></video><span class="badge">${esc(p.file.ext)}</span>`;
+    media=`<video src="${esc(via(vidSrc(p)))}" poster="${esc(poster)}" loop playsinline preload="none" style="aspect-ratio:${w}/${h}"></video><button class="play" aria-label="Play"></button><span class="badge">${esc(p.file.ext)}</span>`;
   }else{
     const srcs=(p.srcs&&p.srcs.length?p.srcs:[feedSrc(p)]).map(via);
     media=`<img src="${esc(srcs[0])}" data-alt="${esc(JSON.stringify(srcs.slice(1)))}" onerror="nextSrc(this)" loading="lazy" decoding="async" alt="" style="aspect-ratio:${w}/${h}">`+(p.file.ext==='gif'?'<span class="badge">gif</span>':'');
@@ -324,7 +327,7 @@ function render(p,i){
   const art=((p.tags&&p.tags.artist)||[]).filter(a=>!['conditional_dnp','sound_warning','unknown_artist'].includes(a))[0]||'';
   el.innerHTML=media+`<div class="meta">${art?`<span><b>${esc(art.replace(/_/g,' '))}</b></span>`:''}<span>▲ ${p.score.total}</span><span>♥ ${p.fav_count}</span></div>`;
   $('feed').appendChild(el);
-  const v=el.querySelector('video');if(v)vidObs.observe(v);
+  const v=el.querySelector('video');if(v){vidObs.observe(v);v.addEventListener('pause',()=>el.classList.remove('playing'));v.addEventListener('play',()=>el.classList.add('playing'))}
 }
 function vidSrc(p){
   if(p.video)return p.video;
@@ -333,7 +336,7 @@ function vidSrc(p){
   if(a){for(const k of ['720p','480p','original']){const x=a[k];if(x&&x.urls){const m=x.urls.find(u=>u&&u.endsWith('.mp4'))||x.urls.find(Boolean);if(m)return m}}}
   return p.file.url;
 }
-const vidObs=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}},{threshold:.6});
+const vidObs=new IntersectionObserver(es=>{for(const e of es)if(!e.isIntersecting)e.target.pause()},{threshold:.2});
 const more=new IntersectionObserver(es=>{if(es[0].isIntersecting)load()},{rootMargin:'1500px'});
 more.observe($('msg'));
 
@@ -381,10 +384,13 @@ function lock(){if(locks++)return;lockY=scrollY;Object.assign(document.body.styl
 function unlock(){if(!locks||--locks)return;Object.assign(document.body.style,{position:'',top:'',left:'',right:''});scrollTo(0,lockY)}
 // viewer
 let cur=null;
-$('feed').addEventListener('click',e=>{if(Date.now()<tapBlock||document.activeElement===q)return;const el=e.target.closest('.p');if(el)openView(posts[el.dataset.i])});
+$('feed').addEventListener('click',e=>{if(Date.now()<tapBlock||document.activeElement===q)return;const el=e.target.closest('.p');if(!el)return;const v=el.querySelector('video');
+  if(v&&e.target.closest('.play')){document.querySelectorAll('#feed video').forEach(o=>{if(o!==v)o.pause()});v.play().catch(()=>{});return}
+  if(v&&el.classList.contains('playing')&&e.target===v){v.pause();return}
+  openView(posts[el.dataset.i])});
 function openView(p){
   cur=p;document.querySelectorAll('#feed video').forEach(v=>v.pause());
-  $('vmedia').innerHTML=isVid(p)?`<video src="${esc(via(vidSrc(p)))}" controls autoplay loop playsinline></video>`:(()=>{const f=(p.full&&p.full.length?p.full:[p.file.url]).map(via);return `<img src="${esc(f[0])}" data-alt="${esc(JSON.stringify(f.slice(1)))}" onerror="nextSrc(this)" alt="">`})();
+  $('vmedia').innerHTML=isVid(p)?`<video src="${esc(via(vidSrc(p)))}" poster="${esc(via(p.poster||''))}" controls loop playsinline preload="metadata"></video>`:(()=>{const f=(p.full&&p.full.length?p.full:[p.file.url]).map(via);return `<img src="${esc(f[0])}" data-alt="${esc(JSON.stringify(f.slice(1)))}" onerror="nextSrc(this)" alt="">`})();
   const cats=['artist','character','copyright','species','general','meta','lore'];
   $('vtags').innerHTML=cats.filter(c=>(p.tags[c]||[]).length).map(c=>`<h4>${c}</h4>`+p.tags[c].map(t=>`<span data-t="${esc(t)}">${esc(t.replace(/_/g,' '))}</span>`).join('')).join('');
   const pl=p.pools||[];
