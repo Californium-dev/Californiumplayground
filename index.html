@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b4fc4">
+<meta name="theme-color" content="#2a0c13">
 <title>Calcerium</title>
 <meta name="description" content="Calcerium, element 252. Small things, built anywhere.">
+<link rel="icon" href="/art/favicon.png">
+<link rel="apple-touch-icon" href="/art/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
-:root{--desk:#0b4fc4;--desk2:#083b97;--win:#c3c3c3;--hi:#ffffff;--lo:#7b7b7b;--dk:#0a0a0a;--title1:#00107c;--title2:#1a6be0;--ink:#0a0a0a;--pink:#ff4fb8;--lime:#b6ff3b;--yel:#ffe63b}
+:root{--d1:#3b0f19;--d2:#0c1916;--win:#cbc4c2;--hi:#fff;--lo:#7d7573;--dk:#0b0b0b;--t1:#7a1f2b;--t2:#ec6a6a;--coral:#ec6a6a;--gold:#f7b733;--mint:#57c4c7;--ink:#0b0b0b;--cream:#efe6d2}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
-body{background:var(--desk);color:var(--ink);font:16px/1.45 Tahoma,Verdana,"Segoe UI",system-ui,sans-serif;padding-bottom:calc(48px + env(safe-area-inset-bottom));overflow-x:clip;
-  background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.2px),linear-gradient(180deg,var(--desk),var(--desk2));background-size:6px 6px,100% 100%;background-attachment:fixed}
+body{color:var(--ink);font:16px/1.45 Tahoma,Verdana,"Segoe UI",system-ui,sans-serif;padding-bottom:calc(48px + env(safe-area-inset-bottom));overflow-x:clip;
+  background:radial-gradient(rgba(236,106,106,.10) 1px,transparent 1.3px) 0 0/7px 7px fixed,radial-gradient(120% 80% at 20% 0%,#5a1624 0%,var(--d1) 38%,var(--d2) 100%) fixed;background-color:var(--d2)}
 a{color:inherit}
-.pix{font-family:"Pixelify Sans",ui-monospace,monospace}
-.bevel{background:var(--win);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -2px -2px 0 var(--lo),inset 2px 2px 0 #dfdfdf}
+.bevel{background:var(--win);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -2px -2px 0 var(--lo),inset 2px 2px 0 #e9e4e2}
 .sunk{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px 0 var(--dk)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -24,35 +25,38 @@ a{color:inherit}
 <body>
 
 <style>
-.tick{background:#000;color:var(--lime);font-family:"VT323",monospace;font-size:22px;white-space:nowrap;overflow:hidden;border-bottom:2px solid var(--yel);padding-top:env(safe-area-inset-top)}
-.track{display:flex;width:max-content;padding:4px 0;animation:roll 40s linear infinite;will-change:transform}
+.tick{background:#000;color:var(--coral);font-family:"VT323",monospace;font-size:22px;white-space:nowrap;overflow:hidden;border-bottom:2px solid var(--gold);padding-top:env(safe-area-inset-top)}
+.track{display:flex;width:max-content;padding:4px 0;animation:roll 45s linear infinite;will-change:transform}
 .track span{flex:none;padding-right:.5em}
-.tick b{color:var(--pink);font-weight:400}
+.tick b{color:var(--gold);font-weight:400}
 @keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 </style>
 <div class="tick" aria-hidden="true"><div class="track"><span id="t1"></span><span id="t2"></span></div></div>
 
 <style>
-main{max-width:560px;margin:0 auto;padding:22px 14px 30px;display:grid;gap:18px}
-.window{padding:3px}
-.bar{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 7px;background:linear-gradient(90deg,var(--title1),var(--title2));color:#fff;font-weight:700;font-size:14px}
+main{max-width:560px;margin:0 auto;padding:100px 14px 30px;display:grid;gap:18px;position:relative}
+.window{padding:3px;position:relative}
+.bar{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 7px;background:linear-gradient(90deg,var(--t1),var(--t2));color:#fff;font-weight:700;font-size:14px}
+.bar.idle{background:linear-gradient(90deg,#77706e,#b3acaa)}
 .bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar button{width:24px;height:22px;padding:0;font:700 13px/1 Tahoma,sans-serif;color:var(--ink);cursor:pointer}
 .body{padding:16px}
 .hero{display:flex;gap:16px;align-items:center}
 .el{width:118px;height:118px;flex:none;background:#fff;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
-.el small{font-family:"VT323",monospace;font-size:24px;line-height:1;color:var(--title1)}
+.el small{font-family:"VT323",monospace;font-size:24px;line-height:1;color:var(--t1)}
 .el b{font-family:"Pixelify Sans",monospace;font-size:54px;line-height:.9;font-weight:700}
-.el i{font-style:normal;font-family:"VT323",monospace;font-size:18px;line-height:1;color:#444}
-.el::after{content:"NEW!";position:absolute;top:-10px;right:-14px;background:var(--yel);border:2px solid var(--dk);font:700 12px/1 Tahoma,sans-serif;padding:3px 5px;transform:rotate(12deg)}
+.el i{font-style:normal;font-family:"VT323",monospace;font-size:18px;line-height:1;color:#555}
+.el::after{content:"NEW!";position:absolute;top:-10px;right:-14px;background:var(--gold);border:2px solid var(--dk);font:700 12px/1 Tahoma,sans-serif;padding:3px 5px;transform:rotate(12deg)}
 h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-height:1;margin:0 0 6px;font-weight:700;overflow-wrap:anywhere}
 .hero p{margin:0;font-size:15px}
 .stats{margin-top:14px;background:#fff;padding:8px 10px;font-family:"VT323",monospace;font-size:20px;line-height:1.15;display:grid;grid-template-columns:auto 1fr;gap:0 14px}
-.stats dt{color:var(--title1)}
+.stats dt{color:var(--t1)}
 .stats dd{margin:0}
+.peek{position:absolute;right:64px;top:-100px;width:90px;z-index:2;pointer-events:none;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
 </style>
 <main>
 <section class="window bevel" id="w-main">
+  <img class="peek" src="/art/ragoon-smug.webp" alt="" aria-hidden="true">
   <div class="bar"><span>calcerium.exe</span><button class="bevel" data-min="w-main" aria-label="Minimize">_</button><button class="bevel" data-min="w-main" aria-label="Close">×</button></div>
   <div class="body">
     <div class="hero">
@@ -69,14 +73,23 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-h
 </section>
 
 <style>
+.hello .body{padding:8px;display:flex;justify-content:center;background:radial-gradient(circle at 50% 60%,#4a1622,#1a0a0e)}
+.hello img{width:100%;max-width:300px;aspect-ratio:1;display:block}
+</style>
+<section class="window bevel hello" id="w-hello">
+  <div class="bar"><span>hello.webp</span><button class="bevel" data-min="w-hello" aria-label="Minimize">_</button><button class="bevel" data-min="w-hello" aria-label="Close">×</button></div>
+  <div class="body sunk"><img src="/art/hello.webp" alt="A raccoon waving hello" loading="lazy"></div>
+</section>
+
+<style>
 .files{list-style:none;margin:0;padding:6px;background:#fff;display:grid;gap:2px}
 .files a{display:flex;align-items:center;gap:12px;padding:10px 8px;min-height:52px;text-decoration:none}
-.files a:hover,.files a:focus-visible{background:var(--title1);color:#fff;outline:1px dotted var(--yel)}
-.ico{width:32px;height:32px;flex:none;image-rendering:pixelated}
+.files a:hover,.files a:focus-visible{background:var(--t1);color:#fff;outline:1px dotted var(--gold)}
+.ico{width:32px;height:32px;flex:none}
 .files b{display:block;font-weight:400}
 .files small{display:block;color:#555;font-size:13px}
-.files a:hover small,.files a:focus-visible small{color:#cfd8ff}
-.tag{margin-left:auto;font:700 11px/1 Tahoma,sans-serif;padding:3px 5px;border:2px solid var(--dk);background:var(--pink);color:#fff;transform:rotate(-4deg)}
+.files a:hover small,.files a:focus-visible small{color:#ffd9d9}
+.tag{margin-left:auto;font:700 11px/1 Tahoma,sans-serif;padding:3px 5px;border:2px solid var(--dk);background:var(--coral);color:#fff;transform:rotate(-4deg)}
 </style>
 <section class="window bevel" id="w-links">
   <div class="bar"><span>C:\calcerium\links</span><button class="bevel" data-min="w-links" aria-label="Minimize">_</button><button class="bevel" data-min="w-links" aria-label="Close">×</button></div>
@@ -84,41 +97,62 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-h
 </section>
 
 <style>
+.ref .body{padding:10px;background:#fff}
+.ref img{display:block;width:100%;height:auto}
+</style>
+<section class="window bevel ref" id="w-ref" hidden>
+  <div class="bar"><span>ragoon.png</span><button class="bevel" data-min="w-ref" aria-label="Minimize">_</button><button class="bevel" data-min="w-ref" aria-label="Close">×</button></div>
+  <div class="body sunk"><img src="/art/ragoon-full.webp" alt="Ragoon, a grey raccoon-shark character with a striped shark tail" loading="lazy"></div>
+</section>
+
+<style>
 .badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .b88{width:88px;height:31px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 10px/1.05 Tahoma,sans-serif;border:1px solid #000;letter-spacing:.02em}
+.wink{display:block;width:150px;margin:0 auto 4px;pointer-events:none;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.35))}
 </style>
+<img class="wink" id="wink" src="/art/ragoon-wink.webp" alt="" aria-hidden="true" loading="lazy">
 <div class="badges" id="badges" aria-hidden="true"></div>
 <div id="icons"></div>
 </main>
+
 <style>
+.spark{position:fixed;width:18px;height:18px;pointer-events:none;z-index:1;animation:tw 3.2s ease-in-out infinite}
+.spark svg{width:100%;height:100%;display:block}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1) rotate(20deg)}}
 #icons{display:none}
-.bar.idle{background:linear-gradient(90deg,#7b7b7b,#b5b5b5)}
 @media (min-width:900px) and (hover:hover){
-  main{max-width:none;margin:0;padding:0;display:block;position:relative;height:calc(100vh - 82px)}
+  main{max-width:none;margin:0;padding:0;display:block;height:calc(100vh - 82px);user-select:none;-webkit-user-select:none}
   .window{position:absolute;width:470px}
-  #w-main{left:180px;top:40px}
-  #w-links{left:690px;top:110px;width:380px}
-  .bar{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+  #w-main{left:170px;top:110px}
+  #w-hello{left:690px;top:60px;width:260px}
+  #w-links{left:690px;top:400px;width:380px}
+  #w-ref{left:330px;top:40px;width:420px}
+  .peek{width:100px;top:-112px;right:70px}
+  .bar{cursor:grab;touch-action:none}
   .bar:active{cursor:grabbing}
   .badges{position:absolute;right:18px;bottom:14px}
-  main{user-select:none;-webkit-user-select:none}
+  .wink{position:absolute;right:30px;bottom:60px;width:230px;margin:0}
   #icons{display:grid;gap:14px;position:absolute;left:14px;top:18px;width:96px}
-  #icons a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;text-decoration:none;color:#fff;font-size:13px;text-align:center;text-shadow:1px 1px 0 #000;cursor:default;border:1px dotted transparent}
+  #icons a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;text-decoration:none;color:#fff;font-size:13px;text-align:center;text-shadow:1px 1px 0 #000;cursor:default}
   #icons a .ico{width:40px;height:40px}
-  #icons a.sel span{background:var(--title1);outline:1px dotted var(--yel)}
+  #icons a.sel span{background:var(--t1);outline:1px dotted var(--gold)}
+}
+@media (min-width:900px) and (hover:hover) and (max-width:1180px){
+  #w-hello{left:auto;right:20px}
+  #w-links{left:auto;right:20px}
 }
 </style>
 
 <style>
 .task{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:6px;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-width:2px 0 0;border-style:solid;border-color:var(--hi)}
-.start{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;font:700 15px Tahoma,sans-serif;color:var(--ink);cursor:pointer}
-.start i{font-style:normal;font-family:"Pixelify Sans",monospace;background:var(--title1);color:#fff;padding:1px 4px;font-size:13px}
+.start{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 4px;font:700 15px Tahoma,sans-serif;color:var(--ink);cursor:pointer}
+.start img{width:28px;height:28px;object-fit:contain}
 #tasks{flex:1;display:flex;gap:4px;overflow-x:auto}
 #tasks button{height:36px;padding:0 10px;font:13px Tahoma,sans-serif;color:var(--ink);white-space:nowrap;cursor:pointer}
 .clock{height:36px;display:flex;align-items:center;padding:0 10px;font:13px Tahoma,sans-serif}
 </style>
 <div class="task bevel">
-  <button class="start bevel" id="start"><i>Cc</i>Start</button>
+  <button class="start bevel" id="start"><img src="/art/ragoon-smug.webp" alt="">Start</button>
   <div id="tasks"></div>
   <div class="clock sunk" id="clock"></div>
 </div>
@@ -130,32 +164,44 @@ const links=[
   {name:'playground',ext:'.lnk',note:'small web toys',href:'/playground/',tag:'HOT!'}
 ];
 const badges=[
-  ['NO COOKIES','#fff','#ff4fb8'],
-  ['HAND CODED','#ff4fb8','#fff']
+  ['NO COOKIES','#fff','#7a1f2b'],
+  ['HAND CODED','#ec6a6a','#fff']
 ];
-const tick='*~* WELCOME TO CALCERIUM *~* ELEMENT 252 *~* SMALL THINGS, BUILT ANYWHERE <3 *~* SITE UNDER CONSTRUCTION *~* SIGN MY GUESTBOOK (THERE IS NO GUESTBOOK) ';
+const tick='*~* WELCOME TO CALCERIUM *~* ELEMENT 252 *~* FOOD IS TEMPORARY *~* PLASTICS ARE FOREVER *~* SMALL THINGS, BUILT ANYWHERE <3 *~* SITE UNDER CONSTRUCTION ';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 
-const ico=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffe63b" d="M1 3h5l1 1h8v10H1z"/><path fill="#c9a400" d="M1 13h14v1H1zM14 4h1v10h-1z"/><path fill="#fff7b0" d="M2 5h12v1H2z"/><path fill="#000" d="M1 3h5v1H1zM6 3h1v1H6zM7 4h8v1H7zM0 4h1v10H0zM15 4h1v10h-1zM1 14h14v1H1z"/><path fill="#00107c" d="M9 8h4v4H9z"/><path fill="#fff" d="M10 9h2v1h-2zM11 10h1v1h-1z"/></svg>`;
-$('links').innerHTML=links.map(l=>`<li><a href="${esc(l.href)}">${ico}<span><b>${esc(l.name)}${esc(l.ext||'')}</b><small>${esc(l.note)}</small></span>${l.tag?`<span class="tag">${esc(l.tag)}</span>`:''}</a></li>`).join('');
+const folder=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f7b733" d="M1 3h5l1 1h8v10H1z"/><path fill="#b47c0e" d="M1 13h14v1H1zM14 4h1v10h-1z"/><path fill="#ffe3a0" d="M2 5h12v1H2z"/><path fill="#000" d="M1 3h5v1H1zM6 3h1v1H6zM7 4h8v1H7zM0 4h1v10H0zM15 4h1v10h-1zM1 14h14v1H1z"/><path fill="#7a1f2b" d="M9 8h4v4H9z"/><path fill="#fff" d="M10 9h2v1h-2zM11 10h1v1h-1z"/></svg>`;
+const exe=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#cbc4c2" d="M1 2h14v12H1z"/><path fill="#ec6a6a" d="M2 3h12v2H2z"/><path fill="#fff" d="M2 6h12v7H2z"/><path fill="#000" d="M1 2h14v1H1zM0 3h1v11H0zM15 3h1v11h-1zM1 14h14v1H1z"/><path fill="#7a1f2b" d="M4 8h3v1H4zM4 10h6v1H4z"/></svg>`;
+const pic=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 2h14v12H1z"/><path fill="#57c4c7" d="M2 3h12v6H2z"/><path fill="#f7b733" d="M10 4h2v2h-2z"/><path fill="#7d7573" d="M2 9h3V7h2v2h2V8h2v1h3v4H2z"/><path fill="#000" d="M1 2h14v1H1zM0 3h1v11H0zM15 3h1v11h-1zM1 14h14v1H1z"/></svg>`;
+
+$('links').innerHTML=links.map(l=>`<li><a href="${esc(l.href)}">${folder}<span><b>${esc(l.name)}${esc(l.ext||'')}</b><small>${esc(l.note)}</small></span>${l.tag?`<span class="tag">${esc(l.tag)}</span>`:''}</a></li>`).join('');
 $('badges').innerHTML=badges.map(([t,bg,fg])=>`<div class="b88" style="background:${bg};color:${fg}">${esc(t)}</div>`).join('');
 const tk=esc(tick).replace(/\*~\*/g,'<b>*~*</b>').replace(/&lt;3/g,'<b>&lt;3</b>');
 $('t1').innerHTML=$('t2').innerHTML=tk+tk;
 
-// minimize / close puts a window on the taskbar; tap it to bring it back
-const titles={'w-main':'calcerium.exe','w-links':'links'};
-function tasks(){
-  $('tasks').innerHTML=Object.keys(titles).filter(id=>$(id).hidden).map(id=>`<button class="bevel" data-open="${id}">${esc(titles[id])}</button>`).join('');
-}
-document.addEventListener('click',e=>{
-  const m=e.target.closest('[data-min]');if(m){$(m.dataset.min).hidden=true;tasks();return}
-  const o=e.target.closest('[data-open]');if(o){const w=$(o.dataset.open);w.hidden=false;tasks();if(wide.matches)focusWin(w);return}
+// gold sparkles scattered on the desktop
+const star='<svg viewBox="0 0 20 20"><path fill="#f7b733" d="M10 0c.6 5.4 4 8.8 10 10-6 1.2-9.4 4.6-10 10-.6-5.4-4-8.8-10-10C6 8.8 9.4 5.4 10 0z"/></svg>';
+[[6,18],[88,14],[14,70],[93,55],[50,8],[72,88],[30,92],[4,45]].forEach(([x,y],i)=>{
+  const s=document.createElement('div');s.className='spark';s.innerHTML=star;
+  s.style.left=x+'vw';s.style.top=y+'vh';s.style.animationDelay=(i*.45)+'s';s.style.width=s.style.height=(12+(i%3)*6)+'px';
+  document.body.appendChild(s);
 });
-$('start').onclick=()=>{Object.keys(titles).forEach(id=>$(id).hidden=false);tasks();scrollTo({top:0,behavior:'smooth'})};
 
+// windows: minimize/close to taskbar
+const titles={'w-main':'calcerium.exe','w-hello':'hello.webp','w-links':'links','w-ref':'ragoon.png'};
+const startHidden={'w-ref':true};
+function tasks(){
+  $('tasks').innerHTML=Object.keys(titles).filter(id=>$(id).hidden&&!startHidden[id]).map(id=>`<button class="bevel" data-open="${id}">${esc(titles[id])}</button>`).join('');
+}
+function openWin(id){const w=$(id);w.hidden=false;delete startHidden[id];tasks();if(wide.matches)focusWin(w);return w}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-min]');if(m){$(m.dataset.min).hidden=true;delete startHidden[m.dataset.min];tasks();return}
+  const o=e.target.closest('[data-open]');if(o){openWin(o.dataset.open);return}
+});
+$('start').onclick=()=>{['w-main','w-hello','w-links'].forEach(id=>$(id).hidden=false);tasks();scrollTo({top:0,behavior:'smooth'})};
 
-// ---- desktop: draggable windows, desktop icons, focus ----
+// desktop: draggable windows, icons, focus
 const wide=matchMedia('(min-width:900px) and (hover:hover)');
 let zTop=10;
 function focusWin(w){w.style.zIndex=++zTop;document.querySelectorAll('.window').forEach(x=>x.querySelector('.bar').classList.toggle('idle',x!==w))}
@@ -166,31 +212,25 @@ document.querySelectorAll('.window').forEach(w=>{
     if(!wide.matches||e.target.closest('button'))return;
     e.preventDefault();bar.setPointerCapture(e.pointerId);
     const r=w.getBoundingClientRect(),p=w.offsetParent.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    w.style.right='auto';
     const mv=ev=>{
-      const x=Math.min(Math.max(ev.clientX-ox-p.left,-r.width+80),p.width-80);
-      const y=Math.min(Math.max(ev.clientY-oy-p.top,0),p.height-30);
-      w.style.left=x+'px';w.style.top=y+'px';
+      w.style.left=Math.min(Math.max(ev.clientX-ox-p.left,-r.width+80),p.width-80)+'px';
+      w.style.top=Math.min(Math.max(ev.clientY-oy-p.top,0),p.height-30)+'px';
     };
     const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)};
     bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
   });
 });
-const exe=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#c3c3c3" d="M1 2h14v12H1z"/><path fill="#00107c" d="M2 3h12v2H2z"/><path fill="#fff" d="M2 6h12v7H2z"/><path fill="#000" d="M1 2h14v1H1zM0 3h1v11H0zM15 3h1v11h-1zM1 14h14v1H1z"/><path fill="#00107c" d="M4 8h3v1H4zM4 10h6v1H4z"/></svg>`;
 const deskIcons=[
   {name:'calcerium.exe',svg:exe,open:'w-main'},
-  {name:'links',svg:ico,open:'w-links'},
-  ...links.map(l=>({name:l.name+(l.ext||''),svg:ico,href:l.href}))
+  {name:'hello.webp',svg:pic,open:'w-hello'},
+  {name:'ragoon.png',svg:pic,open:'w-ref'},
+  {name:'links',svg:folder,open:'w-links'},
+  ...links.map(l=>({name:l.name+(l.ext||''),svg:folder,href:l.href}))
 ];
 $('icons').innerHTML=deskIcons.map((d,i)=>`<a href="${d.href?esc(d.href):'#'}" data-i="${i}">${d.svg}<span>${esc(d.name)}</span></a>`).join('');
-$('icons').addEventListener('click',e=>{
-  const a=e.target.closest('a');if(!a)return;e.preventDefault();
-  $('icons').querySelectorAll('a').forEach(x=>x.classList.toggle('sel',x===a));
-});
-$('icons').addEventListener('dblclick',e=>{
-  const a=e.target.closest('a');if(!a)return;const d=deskIcons[a.dataset.i];
-  if(d.href){location.href=d.href;return}
-  const w=$(d.open);w.hidden=false;tasks();focusWin(w);
-});
+$('icons').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$('icons').querySelectorAll('a').forEach(x=>x.classList.toggle('sel',x===a))});
+$('icons').addEventListener('dblclick',e=>{const a=e.target.closest('a');if(!a)return;const d=deskIcons[a.dataset.i];if(d.href){location.href=d.href;return}openWin(d.open)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#icons'))$('icons').querySelectorAll('a.sel').forEach(x=>x.classList.remove('sel'))});
 if(wide.matches)focusWin($('w-main'));
 
