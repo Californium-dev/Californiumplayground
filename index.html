@@ -56,22 +56,6 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-h
 .peek{position:absolute;right:64px;top:-100px;width:90px;z-index:2;pointer-events:none;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
 </style>
 <main>
-<section class="window bevel" id="w-sweep" hidden>
-  <div class="bar"><span>Sweeper</span><button class="bevel" data-min="w-sweep" aria-label="Close">×</button></div>
-  <div class="body" id="sw" style="padding:10px"></div>
-</section>
-<section class="window bevel" id="w-doodle" hidden>
-  <div class="bar"><span>Doodle</span><button class="bevel" data-min="w-doodle" aria-label="Close">×</button></div>
-  <div class="body" id="dd" style="padding:10px"></div>
-</section>
-<section class="window bevel" id="w-tunes" hidden>
-  <div class="bar"><span>Tunes</span><button class="bevel" data-min="w-tunes" aria-label="Close">×</button></div>
-  <div class="body" id="tn" style="padding:10px"></div>
-</section>
-<section class="window bevel" id="w-bin" hidden>
-  <div class="bar"><span>Recycle Bin</span><button class="bevel" data-min="w-bin" aria-label="Close">×</button></div>
-  <div class="body" id="rb" style="padding:10px"></div>
-</section>
 <section class="window bevel" id="w-main">
   <img class="peek" src="/art/ragoon-smug.webp" alt="" aria-hidden="true">
   <div class="bar"><span>calcerium.exe</span><button class="bevel" data-min="w-main" aria-label="Minimize">_</button><button class="bevel" data-min="w-main" aria-label="Close">×</button></div>
@@ -93,6 +77,18 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-h
 .hello .body{padding:8px;display:flex;justify-content:center;background:radial-gradient(circle at 50% 60%,#4a1622,#1a0a0e)}
 .hello img{width:100%;max-width:300px;aspect-ratio:1;display:block}
 </style>
+<section class="window bevel" id="w-sweep" hidden>
+  <div class="bar"><span>Sweeper</span><button class="bevel" data-min="w-sweep" aria-label="Close">×</button></div>
+  <div class="body" id="sw" style="padding:10px"></div>
+</section>
+<section class="window bevel" id="w-doodle" hidden>
+  <div class="bar"><span>Doodle</span><button class="bevel" data-min="w-doodle" aria-label="Close">×</button></div>
+  <div class="body" id="dd" style="padding:10px"></div>
+</section>
+<section class="window bevel" id="w-bin" hidden>
+  <div class="bar"><span>Recycle Bin</span><button class="bevel" data-min="w-bin" aria-label="Close">×</button></div>
+  <div class="body" id="rb" style="padding:10px"></div>
+</section>
 <section class="window bevel hello" id="w-hello">
   <div class="bar"><span>hello.webp</span><button class="bevel" data-min="w-hello" aria-label="Minimize">_</button><button class="bevel" data-min="w-hello" aria-label="Close">×</button></div>
   <div class="body sunk"><img src="/art/hello.webp?v=3" alt="A raccoon waving hello" loading="lazy"></div>
@@ -145,7 +141,6 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-h
   #w-ref{left:330px;top:40px;width:420px}
   #w-sweep{left:250px;top:40px;width:340px}
   #w-doodle{left:280px;top:60px;width:540px}
-  #w-tunes{left:330px;top:90px;width:340px}
   #w-bin{left:360px;top:120px;width:400px}
   .peek{width:100px;top:-112px;right:70px}
   .bar{cursor:grab;touch-action:none}
@@ -209,8 +204,8 @@ const star='<svg viewBox="0 0 20 20"><path fill="#f7b733" d="M10 0c.6 5.4 4 8.8 
 });
 
 // windows: minimize/close to taskbar
-const titles={'w-main':'calcerium.exe','w-hello':'hello.webp','w-links':'links','w-ref':'ragoon.png','w-sweep':'Sweeper','w-doodle':'Doodle','w-tunes':'Tunes','w-bin':'Recycle Bin'};
-const startHidden={'w-ref':true,'w-sweep':true,'w-doodle':true,'w-tunes':true,'w-bin':true};
+const titles={'w-main':'calcerium.exe','w-hello':'hello.webp','w-links':'links','w-ref':'ragoon.png','w-sweep':'Sweeper','w-doodle':'Doodle','w-bin':'Recycle Bin'};
+const startHidden={'w-ref':true,'w-sweep':true,'w-doodle':true,'w-bin':true};
 function tasks(){
   $('tasks').innerHTML=Object.keys(titles).filter(id=>$(id).hidden&&!startHidden[id]).map(id=>`<button class="bevel" data-open="${id}">${esc(titles[id])}</button>`).join('');
 }
@@ -249,7 +244,6 @@ const deskIcons=[
   {name:'Recycle Bin',svg:'@bin',open:'w-bin'},
   {name:'Sweeper',svg:'@sweep',open:'w-sweep'},
   {name:'Doodle',svg:'@doodle',open:'w-doodle'},
-  {name:'Tunes',svg:'@tunes',open:'w-tunes'},
   ...links.map(l=>({name:l.name+(l.ext||''),svg:folder,href:l.href}))
 ];
 function drawIcons(){$('icons').innerHTML=deskIcons.map((d,i)=>`<a href="${d.href?esc(d.href):'#'}" data-i="${i}">${d.svg[0]==='@'?((window.APP_ICONS||{})[d.svg.slice(1)]||''):d.svg}<span>${esc(d.name)}</span></a>`).join('')}

@@ -22,7 +22,6 @@ menu.id='smenu';menu.className='bevel';menu.setAttribute('role','menu');
 menu.innerHTML=`<div class="side"><b>Calcerium</b></div><ul>
 <li><button data-app="w-sweep">${ICON.sweep}Sweeper</button></li>
 <li><button data-app="w-doodle">${ICON.doodle}Doodle</button></li>
-<li><button data-app="w-tunes">${ICON.tunes}Tunes</button></li>
 <li><hr></li>
 <li><button data-app="w-main">${ICON.exe}calcerium.exe</button></li>
 <li><a href="/playground/">${ICON.folder}Playground</a></li>
