@@ -58,6 +58,19 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
 #sheet p{margin:0 0 8px;color:var(--dim);font-size:13px}
 #bl{width:100%;min-height:120px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
+
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom)}
+#lock.open{display:flex}
+#lmsg{color:var(--dim);font-size:15px;min-height:1.4em;text-align:center}
+#dots{display:flex;gap:14px}
+#dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--dim)}
+#dots i.f{background:var(--ink);border-color:var(--ink)}
+#dots.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
+#pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+#pad button{height:76px;border-radius:50%;font-size:28px;font-weight:500;padding:0}
+#pad button.x{background:none;border:0;font-size:16px;color:var(--dim)}
+body.veil #feed,body.veil #top,body.veil #view{visibility:hidden}
 </style>
 </head>
 <body>
@@ -83,6 +96,12 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
   </div>
 </div>
 
+
+<div id="lock">
+  <div id="lmsg">Enter PIN</div>
+  <div id="dots"></div>
+  <div id="pad"></div>
+</div>
 <div id="sheet"><div>
   <h3>Media</h3>
   <div class="row" id="media"></div>
@@ -96,6 +115,9 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
   <h3>Relay</h3>
   <p>Your Cloudflare Worker URL. When set, nothing on this page talks to e621 directly. Saved on this phone only.</p>
   <input id="relay" type="url" placeholder="https://….workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px">
+  <h3>PIN lock</h3>
+  <p>Asks for a PIN when you open the page, and again after 30 seconds away. A privacy screen for this phone, not real security.</p>
+  <div class="row"><button id="pinset">Set PIN</button><button id="pinoff">Remove PIN</button></div>
   <h3>Saved searches</h3>
   <p>Shown as chips under the search bar.</p>
   <div class="row"><button id="savecur">Save current search</button><button id="clrsaved">Clear all</button></div>
@@ -147,7 +169,7 @@ function query(){
 }
 
 async function load(){
-  if(loading||done)return;
+  if(loading||done||lockMode==='unlock')return;
   loading=true;const my=gen;
   if(poolMode()&&!(pool&&pool.ids===null))return loadPool(my);
   $('msg').textContent='Loading…';
@@ -412,7 +434,7 @@ function mediaUI(){
     st.media=has?st.media.filter(x=>x!==v):[...st.media,v];store.set('media',st.media);mediaUI();dirty=true;
   });
 }
-$('cog').onclick=()=>{mediaUI();seg('rate',RATINGS,'rating');seg('sort',SORTS,'sort');$('bl').value=st.bl;$('relay').value=st.relay;dirty=false;$('sheet').classList.add('open');lock()};
+$('cog').onclick=()=>{mediaUI();pinUI();seg('rate',RATINGS,'rating');seg('sort',SORTS,'sort');$('bl').value=st.bl;$('relay').value=st.relay;dirty=false;$('sheet').classList.add('open');lock()};
 $('done').onclick=()=>{
   const rv=fixRelay($('relay').value);if(rv!==st.relay){st.relay=rv;store.set('relay',rv);dirty=true}
   if($('bl').value!==st.bl){st.bl=$('bl').value;store.set('bl',st.bl);dirty=true}
@@ -422,7 +444,58 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('done').oncli
 $('savecur').onclick=()=>{const s=q.value.trim();if(!st.saved.includes(s)){st.saved.unshift(s);store.set('saved',st.saved);chips()}$('savecur').textContent='Saved ✓';setTimeout(()=>$('savecur').textContent='Save current search',1200)};
 $('clrsaved').onclick=()=>{st.saved=[];store.set('saved',st.saved);chips()};
 
-chips();load();
+// ---- PIN lock ----
+const PIN_LEN=4,AWAY_MS=30000;
+async function hashPin(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const pinRec=()=>store.get('pin',null);
+let entry='',lockMode=null,firstPin='',afterUnlock=null,fails=0,coolUntil=0;
+function dots(){$('dots').innerHTML=Array.from({length:PIN_LEN},(_,i)=>`<i class="${i<entry.length?'f':''}"></i>`).join('')}
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','x','0','⌫'].map(k=>k==='x'?'<span></span>':`<button data-k="${k}" class="${k==='⌫'?'x':''}">${k}</button>`).join('');
+function showLock(mode,cb){
+  lockMode=mode;afterUnlock=cb||null;entry='';firstPin='';
+  $('lmsg').textContent=mode==='unlock'?'Enter PIN':mode==='set'?'Choose a 4-digit PIN':'Enter current PIN';
+  if(mode!=='unlock')$('lock').insertAdjacentHTML('beforeend','<button id="lcancel" class="x" style="background:none;border:0;color:var(--dim)">Cancel</button>');
+  else{const c=$('lcancel');if(c)c.remove()}
+  document.querySelectorAll('video').forEach(v=>v.pause());
+  dots();$('lock').classList.add('open');document.body.classList.remove('veil');
+}
+function hideLock(){$('lock').classList.remove('open');const c=$('lcancel');if(c)c.remove();lockMode=null}
+function bad(t){$('lmsg').textContent=t;$('dots').classList.remove('bad');void $('dots').offsetWidth;$('dots').classList.add('bad');entry='';dots()}
+$('lock').addEventListener('click',e=>{if(e.target.id==='lcancel'){hideLock();$('cog').onclick()}});
+$('pad').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+  if(k==='⌫'){entry=entry.slice(0,-1);dots();return}
+  if(entry.length>=PIN_LEN)return;
+  if(Date.now()<coolUntil){$('lmsg').textContent='Wait a moment…';return}
+  entry+=k;dots();if(entry.length<PIN_LEN)return;
+  const rec=pinRec();
+  if(lockMode==='unlock'||lockMode==='verify'||lockMode==='remove'){
+    if(rec&&await hashPin(entry,rec.salt)===rec.hash){
+      fails=0;const m=lockMode;hideLock();
+      if(m==='remove'){store.set('pin',null);try{localStorage.removeItem('ps_pin')}catch(e){};pinUI();$('cog').onclick()}else if(m==='verify'){showLock('set',afterUnlock)}else{const f=afterUnlock;afterUnlock=null;if(f)f()}
+    }else{fails++;if(fails>=5){coolUntil=Date.now()+30000;fails=0;bad('Too many tries. Wait 30 seconds.')}else bad('Wrong PIN')}
+  }else if(lockMode==='set'){
+    if(!firstPin){firstPin=entry;entry='';$('lmsg').textContent='Enter it again';dots()}
+    else if(entry===firstPin){
+      const salt=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
+      store.set('pin',{salt,hash:await hashPin(entry,salt)});hideLock();pinUI();$('cog').onclick();
+    }else{firstPin='';bad('Didn’t match. Choose a PIN')}
+  }
+});
+function pinUI(){const on=!!pinRec();$('pinset').textContent=on?'Change PIN':'Set PIN';$('pinoff').style.display=on?'':'none'}
+$('pinset').onclick=()=>{$('done').onclick();showLock(pinRec()?'verify':'set')};
+$('pinoff').onclick=()=>{$('done').onclick();showLock('verify',null);lockMode='remove'};
+// hide content in the app switcher, lock after time away
+let awayAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){awayAt=Date.now();if(pinRec()){document.body.classList.add('veil');document.querySelectorAll('video').forEach(v=>v.pause())}}
+  else if(pinRec()&&!lockMode){if(Date.now()-awayAt>AWAY_MS)showLock('unlock');else document.body.classList.remove('veil')}
+  else document.body.classList.remove('veil');
+});
+addEventListener('pageshow',e=>{if(e.persisted&&pinRec()&&!lockMode)showLock('unlock')});
+
+chips();
+if(pinRec())showLock('unlock',load);else load();
 }
 </script>
 </body>
