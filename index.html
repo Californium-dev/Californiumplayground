@@ -3,49 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0f14">
+<meta name="theme-color" content="#0b4fc4">
 <title>Calcerium</title>
-<meta name="description" content="Calcerium: small things, built anywhere.">
+<meta name="description" content="Calcerium, element 252. Small things, built anywhere.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0f14;--ink:#eef2f6;--dim:#8a94a4;--line:#1f2732;--glow:#7cf2c3}
+:root{--desk:#0b4fc4;--desk2:#083b97;--win:#c3c3c3;--hi:#ffffff;--lo:#7b7b7b;--dk:#0a0a0a;--title1:#00107c;--title2:#1a6be0;--ink:#0a0a0a;--pink:#ff4fb8;--lime:#b6ff3b;--yel:#ffe63b}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(32px,env(safe-area-inset-top)) 22px max(32px,env(safe-area-inset-bottom));background-image:radial-gradient(60vmax 60vmax at 50% 28%,rgba(124,242,195,.10),transparent 60%)}
-main{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;text-align:center}
-.el{width:132px;height:132px;border:2px solid var(--glow);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;box-shadow:0 0 44px -8px var(--glow),inset 0 0 24px -12px var(--glow);margin-bottom:26px}
-.el small{font-size:14px;color:var(--glow);display:flex;justify-content:space-between}
-.el b{font-size:58px;line-height:1;font-weight:700;letter-spacing:-.02em}
-.el span{font-size:12px;color:var(--dim)}
-h1{font-size:42px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
-.tag{color:var(--dim);margin:8px 0 30px}
-nav{width:100%;display:grid;gap:12px}
-nav a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;min-height:60px;border:1px solid var(--line);border-radius:16px;color:inherit;text-decoration:none;font-weight:500;font-size:17px;transition:border-color .15s,transform .15s}
-nav a span{color:var(--dim);font-weight:400;font-size:14px}
-nav a:hover,nav a:focus-visible{border-color:var(--glow);outline:none}
-nav a:active{transform:scale(.98)}
-nav a i{font-style:normal;color:var(--glow)}
-footer{margin-top:40px;color:var(--dim);font-size:13px}
+html,body{margin:0;min-height:100%}
+body{background:var(--desk);color:var(--ink);font:16px/1.45 Tahoma,Verdana,"Segoe UI",system-ui,sans-serif;padding-bottom:calc(48px + env(safe-area-inset-bottom));overflow-x:clip;
+  background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.2px),linear-gradient(180deg,var(--desk),var(--desk2));background-size:6px 6px,100% 100%;background-attachment:fixed}
+a{color:inherit}
+.pix{font-family:"Pixelify Sans",ui-monospace,monospace}
+.bevel{background:var(--win);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -2px -2px 0 var(--lo),inset 2px 2px 0 #dfdfdf}
+.sunk{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px 0 var(--dk)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+
+<style>
+.tick{background:#000;color:var(--lime);font-family:"VT323",monospace;font-size:22px;white-space:nowrap;overflow:hidden;border-bottom:2px solid var(--yel);padding-top:env(safe-area-inset-top)}
+.tick div{display:inline-block;padding:4px 0;animation:roll 28s linear infinite}
+.tick b{color:var(--pink);font-weight:400}
+@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+</style>
+<div class="tick" aria-hidden="true"><div id="tick"></div></div>
+
+<style>
+main{max-width:560px;margin:0 auto;padding:22px 14px 30px;display:grid;gap:18px}
+.window{padding:3px}
+.bar{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 7px;background:linear-gradient(90deg,var(--title1),var(--title2));color:#fff;font-weight:700;font-size:14px}
+.bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar button{width:24px;height:22px;padding:0;font:700 13px/1 Tahoma,sans-serif;color:var(--ink);cursor:pointer}
+.body{padding:16px}
+.hero{display:flex;gap:16px;align-items:center}
+.el{width:118px;height:118px;flex:none;background:#fff;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.el small{font-family:"VT323",monospace;font-size:24px;line-height:1;color:var(--title1)}
+.el b{font-family:"Pixelify Sans",monospace;font-size:54px;line-height:.9;font-weight:700}
+.el i{font-style:normal;font-family:"VT323",monospace;font-size:18px;line-height:1;color:#444}
+.el::after{content:"NEW!";position:absolute;top:-10px;right:-14px;background:var(--yel);border:2px solid var(--dk);font:700 12px/1 Tahoma,sans-serif;padding:3px 5px;transform:rotate(12deg)}
+h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-height:1;margin:0 0 6px;font-weight:700;overflow-wrap:anywhere}
+.hero p{margin:0;font-size:15px}
+.stats{margin-top:14px;background:#fff;padding:8px 10px;font-family:"VT323",monospace;font-size:20px;line-height:1.15;display:grid;grid-template-columns:auto 1fr;gap:0 14px}
+.stats dt{color:var(--title1)}
+.stats dd{margin:0}
+</style>
 <main>
-  <div class="el" aria-hidden="true"><small>119<em style="font-style:normal">★</em></small><b>Cc</b><span>Calcerium</span></div>
-  <h1>Calcerium</h1>
-  <p class="tag">Small things, built anywhere.</p>
-  <nav id="links"></nav>
-  <footer>calcerium.cc</footer>
+<section class="window bevel" id="w-main">
+  <div class="bar"><span>calcerium.exe</span><button class="bevel" data-min="w-main" aria-label="Minimize">_</button><button class="bevel" data-min="w-main" aria-label="Close">×</button></div>
+  <div class="body">
+    <div class="hero">
+      <div class="el sunk" aria-hidden="true"><small>252</small><b>Cc</b><i>Calcerium</i></div>
+      <div><h1>Calcerium</h1><p>Small things, built anywhere.</p></div>
+    </div>
+    <dl class="stats sunk">
+      <dt>atomic no.</dt><dd>252</dd>
+      <dt>symbol</dt><dd>Cc</dd>
+      <dt>state</dt><dd>under construction</dd>
+      <dt>half-life</dt><dd>as long as the motivation lasts</dd>
+    </dl>
+  </div>
+</section>
+
+<style>
+.files{list-style:none;margin:0;padding:6px;background:#fff;display:grid;gap:2px}
+.files a{display:flex;align-items:center;gap:12px;padding:10px 8px;min-height:52px;text-decoration:none}
+.files a:hover,.files a:focus-visible{background:var(--title1);color:#fff;outline:1px dotted var(--yel)}
+.ico{width:32px;height:32px;flex:none;image-rendering:pixelated}
+.files b{display:block;font-weight:400}
+.files small{display:block;color:#555;font-size:13px}
+.files a:hover small,.files a:focus-visible small{color:#cfd8ff}
+.tag{margin-left:auto;font:700 11px/1 Tahoma,sans-serif;padding:3px 5px;border:2px solid var(--dk);background:var(--pink);color:#fff;transform:rotate(-4deg)}
+</style>
+<section class="window bevel" id="w-links">
+  <div class="bar"><span>C:\calcerium\links</span><button class="bevel" data-min="w-links" aria-label="Minimize">_</button><button class="bevel" data-min="w-links" aria-label="Close">×</button></div>
+  <div class="body" style="padding:10px"><ul class="files sunk" id="links"></ul></div>
+</section>
+
+<style>
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.b88{width:88px;height:31px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 10px/1.05 Tahoma,sans-serif;border:1px solid #000;letter-spacing:.02em}
+</style>
+<div class="badges" id="badges" aria-hidden="true"></div>
 </main>
+
+<style>
+.task{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:6px;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-width:2px 0 0;border-style:solid;border-color:var(--hi)}
+.start{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;font:700 15px Tahoma,sans-serif;color:var(--ink);cursor:pointer}
+.start i{font-style:normal;font-family:"Pixelify Sans",monospace;background:var(--title1);color:#fff;padding:1px 4px;font-size:13px}
+#tasks{flex:1;display:flex;gap:4px;overflow-x:auto}
+#tasks button{height:36px;padding:0 10px;font:13px Tahoma,sans-serif;color:var(--ink);white-space:nowrap;cursor:pointer}
+.clock{height:36px;display:flex;align-items:center;padding:0 10px;font:13px Tahoma,sans-serif}
+</style>
+<div class="task bevel">
+  <button class="start bevel" id="start"><i>Cc</i>Start</button>
+  <div id="tasks"></div>
+  <div class="clock sunk" id="clock"></div>
+</div>
+
 <script>
 {
-// Links shown on the page: add more here.
+// Links shown in the links window: add more here.
 const links=[
-  {name:'Playground',note:'small web toys',href:'/playground/'}
+  {name:'playground',ext:'.lnk',note:'small web toys',href:'/playground/',tag:'HOT!'}
 ];
+const badges=[
+  ['MADE AT SEA','#0a2a6b','#ffe63b'],
+  ['ELEMENT 252','#000','#b6ff3b'],
+  ['NO COOKIES','#fff','#ff4fb8'],
+  ['BEST VIEWED ON A PHONE','#c3c3c3','#00107c'],
+  ['HAND CODED','#ff4fb8','#fff']
+];
+const tick='*~* WELCOME TO CALCERIUM *~* ELEMENT 252 *~* SMALL THINGS, BUILT ANYWHERE <3 *~* SITE UNDER CONSTRUCTION *~* SIGN MY GUESTBOOK (THERE IS NO GUESTBOOK) ';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('links').innerHTML=links.map(l=>`<a href="${esc(l.href)}"><span style="color:inherit;font-size:17px;font-weight:500">${esc(l.name)}</span><span>${esc(l.note)} <i>→</i></span></a>`).join('');
+const $=id=>document.getElementById(id);
+
+const ico=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffe63b" d="M1 3h5l1 1h8v10H1z"/><path fill="#c9a400" d="M1 13h14v1H1zM14 4h1v10h-1z"/><path fill="#fff7b0" d="M2 5h12v1H2z"/><path fill="#000" d="M1 3h5v1H1zM6 3h1v1H6zM7 4h8v1H7zM0 4h1v10H0zM15 4h1v10h-1zM1 14h14v1H1z"/><path fill="#00107c" d="M9 8h4v4H9z"/><path fill="#fff" d="M10 9h2v1h-2zM11 10h1v1h-1z"/></svg>`;
+$('links').innerHTML=links.map(l=>`<li><a href="${esc(l.href)}">${ico}<span><b>${esc(l.name)}${esc(l.ext||'')}</b><small>${esc(l.note)}</small></span>${l.tag?`<span class="tag">${esc(l.tag)}</span>`:''}</a></li>`).join('');
+$('badges').innerHTML=badges.map(([t,bg,fg])=>`<div class="b88" style="background:${bg};color:${fg}">${esc(t)}</div>`).join('');
+const tk=esc(tick).replace(/\*~\*/g,'<b>*~*</b>').replace(/&lt;3/g,'<b>&lt;3</b>');
+$('tick').innerHTML=tk+tk+tk+tk;
+
+// minimize / close puts a window on the taskbar; tap it to bring it back
+const titles={'w-main':'calcerium.exe','w-links':'links'};
+function tasks(){
+  $('tasks').innerHTML=Object.keys(titles).filter(id=>$(id).hidden).map(id=>`<button class="bevel" data-open="${id}">${esc(titles[id])}</button>`).join('');
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-min]');if(m){$(m.dataset.min).hidden=true;tasks();return}
+  const o=e.target.closest('[data-open]');if(o){$(o.dataset.open).hidden=false;tasks();return}
+});
+$('start').onclick=()=>{Object.keys(titles).forEach(id=>$(id).hidden=false);tasks();scrollTo({top:0,behavior:'smooth'})};
+
+const pad=n=>String(n).padStart(2,'0');
+function clock(){const d=new Date();$('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())}
+clock();setInterval(clock,10000);
 }
 </script>
 </body>
