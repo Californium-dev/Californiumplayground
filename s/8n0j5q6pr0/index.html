@@ -162,7 +162,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('ps_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ps_'+k,JSON.stringify(v))}catch(e){}}};
 
-let st={layout:store.get('layout','list'),media:store.get('media',['img','gif','vid']),relay:store.get('relay',''),q:store.get('q',''),rating:store.get('rating','all'),sort:store.get('sort','new'),bl:store.get('bl','gore\nscat'),saved:store.get('saved',[])};
+let st={layout:store.get('layout','list'),media:store.get('media',['img','gif','vid']),relay:store.get('relay','https://image-cache.genericrelay.workers.dev'),q:store.get('q',''),rating:store.get('rating','all'),sort:store.get('sort','new'),bl:store.get('bl','gore\nscat'),saved:store.get('saved',[])};
 const fixRelay=v=>{v=(v||'').trim().replace(/\/+$/,'');return v&&!/^https?:\/\//i.test(v)?'https://'+v:v};
 st.relay=fixRelay(st.relay);
 const API=()=>st.relay?st.relay+'/api':'https://e621.net';
