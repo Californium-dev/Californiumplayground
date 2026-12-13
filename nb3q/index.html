@@ -22,7 +22,7 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
 #bar{display:flex;gap:8px;position:relative}
 #q{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;outline:none}
 #q:focus{border-color:var(--acc)}
-#ac{position:absolute;left:0;right:56px;top:48px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:none}
+#ac{position:absolute;left:56px;right:56px;top:48px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:none}
 #ac div{padding:11px 12px;border-top:1px solid var(--line);display:flex;justify-content:space-between}
 #ac div:first-child{border-top:0}
 #ac small{color:var(--dim)}
@@ -71,17 +71,33 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
 #pad button{height:76px;border-radius:50%;font-size:28px;font-weight:500;padding:0}
 #pad button.x{background:none;border:0;font-size:16px;color:var(--dim)}
 body.veil #feed,body.veil #top,body.veil #view{visibility:hidden}
+#homeb{font-size:20px;padding:0 12px}
+#home{max-width:720px;margin:0 auto;padding:14px 12px 40px;display:none}
+#resume{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:12px;border-radius:16px;margin-bottom:12px;min-height:96px}
+#resume img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none;background:#000}
+#resume b{display:block;font-size:20px;color:var(--ink)}
+#resume span{color:var(--dim);font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#surprise{width:100%;min-height:56px;font-size:17px;font-weight:600;border-radius:16px;margin-bottom:22px}
+#home h2{font-size:17px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+#home h2 small{color:var(--dim);font-weight:400;font-size:14px}
+#favs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#favs div{aspect-ratio:1;background:var(--card) center/cover no-repeat;border-radius:6px;position:relative}
+#favs div span{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.65);font-size:11px;padding:1px 5px;border-radius:4px}
+.empty{color:var(--dim);font-size:15px;padding:18px 0}
+#vfav.on{color:#ff6b8b;border-color:#ff6b8b}
 </style>
 </head>
 <body>
 <div id="top">
   <div id="bar">
+    <button id="homeb" aria-label="Home">⌂</button>
     <input id="q" type="search" placeholder="Tags…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
     <button id="cog" aria-label="Settings">⚙︎</button>
     <div id="ac"></div>
   </div>
   <div id="chips"></div>
 </div>
+<div id="home"></div>
 <div id="feed"></div>
 <div id="msg">Loading…</div>
 
@@ -92,6 +108,7 @@ body.veil #feed,body.veil #top,body.veil #view{visibility:hidden}
   <div id="vbar">
     <button id="vclose">Close</button>
     <button id="vtagbtn">Tags</button>
+    <button id="vfav">♡</button>
     <button id="vopen">e621 ↗</button>
   </div>
 </div>
@@ -138,7 +155,7 @@ st.relay=fixRelay(st.relay);
 const API=()=>st.relay?st.relay+'/api':'https://e621.net';
 const SH='https://static1.e621.net/';
 const via=u=>st.relay&&u&&u.startsWith(SH)?st.relay+'/img/'+u.slice(SH.length):u;
-let pool=null,dropped=0,posts=[],seen=new Set(),before=null,loading=false,done=false,gen=0;
+let mode='home',pool=null,dropped=0,posts=[],seen=new Set(),before=null,loading=false,done=false,gen=0;
 
 const MEDIA=[['img','Images',['jpg','png','webp']],['gif','GIFs',['gif']],['vid','Videos',['webm','mp4']]];
 const RATINGS=[['all','All'],['s','Safe'],['q','Questionable'],['e','Explicit']];
@@ -166,7 +183,7 @@ function query(){
 }
 
 async function load(){
-  if(loading||done||lockMode==='unlock')return;
+  if(loading||done||lockMode==='unlock'||mode!=='feed')return;
   loading=true;const my=gen;
   if(poolMode()&&!(pool&&pool.ids===null))return loadPool(my);
   $('msg').textContent='Loading…';
@@ -234,6 +251,7 @@ function norm(p){
     srcs:vid?[]:[sm.webp,sm.jpg,o.url,pv.webp,pv.jpg].filter(Boolean),
     full:vid?null:[o.url,sm.webp,sm.jpg].filter(Boolean),
     poster:pick(sm)||pick(pv)||'',
+    thumb:pick(pv)||pick(sm)||'',
     video:vid?((v&&v.url)||o.url):null,
     sample:{has:false},
     tags:tagObj(p.tags),
@@ -320,7 +338,7 @@ const more=new IntersectionObserver(es=>{if(es[0].isIntersecting)load()},{rootMa
 more.observe($('msg'));
 
 function reset(){
-  gen++;pool=null;dropped=0;posts=[];seen.clear();before=null;done=false;loading=false;
+  goFeed();gen++;pool=null;dropped=0;posts=[];seen.clear();before=null;done=false;loading=false;
   $('feed').innerHTML='';scrollTo(0,0);store.set('q',st.q);load();
 }
 
@@ -371,6 +389,7 @@ function openView(p){
   $('vtags').innerHTML=cats.filter(c=>(p.tags[c]||[]).length).map(c=>`<h4>${c}</h4>`+p.tags[c].map(t=>`<span data-t="${esc(t)}">${esc(t.replace(/_/g,' '))}</span>`).join('')).join('');
   const pl=p.pools||[];
   $('vpools').innerHTML=pl.map((id,i)=>`<button data-p="${esc(id)}">Collection${pl.length>1?' '+(i+1):''} →</button>`).join('');
+  $('vfav').classList.toggle('on',isFav(p.id));$('vfav').textContent=isFav(p.id)?'♥':'♡';
   $('vtags').classList.remove('open');$('view').classList.add('open');lock();
   history.pushState({v:1},'');
 }
@@ -479,18 +498,95 @@ $('pad').addEventListener('click',async e=>{
     }else{firstPin='';bad('Didn’t match. Choose a PIN')}
   }
 });
+
+// ---------- home ----------
+const HOME_MS=15*60000;
+const favs=()=>store.get('favs',[]);
+const isFav=id=>favs().some(f=>f.id===id);
+function toggleFav(p){
+  let f=favs();
+  if(f.some(x=>x.id===p.id))f=f.filter(x=>x.id!==p.id);else f.unshift(p);
+  f=f.slice(0,600);
+  try{localStorage.setItem('ps_favs',JSON.stringify(f))}catch(e){f.pop();store.set('favs',f)}
+  $('vfav').classList.toggle('on',isFav(p.id));$('vfav').textContent=isFav(p.id)?'♥':'♡';
+  if(mode==='home')renderHome();
+}
+const thumbOf=p=>via(p.thumb||(p.srcs||[]).slice(-1)[0]||p.poster||'');
+function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
+function saveResume(){
+  if(mode!=='feed'||!posts.length)return;
+  let idx=0;const els=$('feed').querySelectorAll('.p');
+  const off=locks?(lockY-scrollY):0;
+  for(const el of els){if(el.getBoundingClientRect().bottom-off>90){idx=+el.dataset.i;break}}
+  const base={q:st.q,t:Date.now(),y:locks?lockY:scrollY,n:posts.length,at:idx,thumb:posts[idx]?thumbOf(posts[idx]):'',before,done,pool};
+  try{localStorage.setItem('ps_resume',JSON.stringify({...base,posts:posts.length<=250?posts:null}))}
+  catch(e){store.set('resume',{...base,posts:null})}
+}
+let saveT=0;
+addEventListener('scroll',()=>{if(mode!=='feed')return;clearTimeout(saveT);saveT=setTimeout(saveResume,800)},{passive:true});
+function goFeed(){if(mode==='feed')return;mode='feed';$('home').style.display='none';$('feed').style.display='';$('msg').style.display=''}
+function goHome(){
+  saveResume();mode='home';
+  document.querySelectorAll('#feed video').forEach(v=>v.pause());
+  $('feed').style.display='none';$('msg').style.display='none';$('home').style.display='block';
+  renderHome();scrollTo(0,0);
+}
+function renderHome(){
+  const r=store.get('resume',null),f=favs();
+  $('home').innerHTML=
+    (r?`<button id="resume"><img src="${esc(r.thumb||'')}" alt="" onerror="this.style.visibility='hidden'"><span style="min-width:0"><b>Resume</b><span>${esc(r.q.trim()?r.q.replace(/_/g,' '):'everything')}</span><span>post ${r.at+1} of ${r.n} · ${ago(r.t)}</span></span></button>`:'')+
+    `<button id="surprise">Surprise me</button>`+
+    `<h2>Favourites <small>${f.length||''}</small></h2>`+
+    (f.length?`<div id="favs">${f.map((p,i)=>`<div data-i="${i}" style="background-image:url('${esc(thumbOf(p)).replace(/'/g,'%27')}')">${isVid(p)?'<span>video</span>':p.file.ext==='gif'?'<span>gif</span>':''}</div>`).join('')}</div>`
+      :`<div class="empty">Tap ♡ on any post to save it here.</div>`);
+}
+$('home').addEventListener('click',e=>{
+  if(e.target.closest('#resume'))return resume();
+  if(e.target.closest('#surprise'))return surprise(e.target.closest('#surprise'));
+  const d=e.target.closest('#favs div');if(d)openView(favs()[d.dataset.i]);
+});
+function resume(){
+  const r=store.get('resume',null);if(!r)return;
+  st.q=r.q;q.value=r.q;store.set('q',st.q);chips();
+  if(!r.posts){reset();return}
+  goFeed();gen++;dropped=0;loading=false;
+  posts=r.posts;seen=new Set(posts.map(p=>p.id));before=r.before;done=r.done;pool=r.pool;
+  $('feed').innerHTML='';
+  if(pool&&pool.name)$('feed').insertAdjacentHTML('afterbegin',`<div style="padding:14px 12px 10px;font-weight:600">${esc(pool.name.replace(/_/g,' '))} <span style="color:var(--dim);font-weight:400">· ${pool.ids?pool.ids.length:''} posts</span></div>`);
+  posts.forEach((p,i)=>render(p,i));
+  $('msg').textContent=done?(pool?'End of collection.':'That’s everything.'):'';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo(0,r.y)));
+}
+async function surprise(btn){
+  btn.textContent='Finding…';btn.disabled=true;
+  try{
+    let t='order:random '+HARD.map(h=>'-'+h).join(' ');
+    if(st.rating!=='all')t+=' rating:'+st.rating;
+    if(st.media.length&&st.media.length<MEDIA.length){const ex=MEDIA.filter(m=>st.media.includes(m[0])).flatMap(m=>m[2]);t+=' '+(ex.length===1?'type:'+ex[0]:ex.map(e=>'~type:'+e).join(' '))}
+    const u=new URL(API()+'/posts.json');u.searchParams.set('tags',t);u.searchParams.set('limit','20');u.searchParams.set('_client',CLIENT);
+    const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json(),raw=Array.isArray(j)?j:(j.posts||[]),rules=blRules();
+    const pick1=raw.map(norm).filter(Boolean).find(p=>p.file&&p.file.url&&!hidden(p,rules)&&mediaOk(p));
+    if(pick1)openView(pick1);else btn.textContent='Nothing matched. Try again';
+  }catch(e){btn.textContent='Couldn’t load. Try again'}
+  setTimeout(()=>{btn.disabled=false;if(btn.textContent==='Finding…')btn.textContent='Surprise me'},300);
+}
+$('homeb').onclick=()=>{hideAc();q.blur();if(mode==='home')scrollTo(0,0);else goHome()};
+$('vfav').onclick=()=>{if(cur)toggleFav(cur)};
+addEventListener('pagehide',saveResume);
 function pinUI(){}
 // hide content in the app switcher, lock after time away
 let awayAt=0;
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){awayAt=Date.now();if(pinRec()){document.body.classList.add('veil');document.querySelectorAll('video').forEach(v=>v.pause())}}
-  else if(pinRec()&&!lockMode){if(Date.now()-awayAt>AWAY_MS)showLock('unlock');else document.body.classList.remove('veil')}
+  if(document.hidden){saveResume();awayAt=Date.now();if(pinRec()){document.body.classList.add('veil');document.querySelectorAll('video').forEach(v=>v.pause())}}
+  else if(pinRec()&&!lockMode){const away=Date.now()-awayAt;if(away>HOME_MS){if(cur)history.back();goHome()}if(away>AWAY_MS)showLock('unlock');else document.body.classList.remove('veil')}
   else document.body.classList.remove('veil');
 });
 addEventListener('pageshow',e=>{if(e.persisted&&pinRec()&&!lockMode)showLock('unlock')});
 
 chips();
-if(pinRec())showLock('unlock',load);else load();
+goHome();
+if(pinRec())showLock('unlock',null);
 }
 </script>
 </body>
