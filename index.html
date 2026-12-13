@@ -25,11 +25,12 @@ a{color:inherit}
 
 <style>
 .tick{background:#000;color:var(--lime);font-family:"VT323",monospace;font-size:22px;white-space:nowrap;overflow:hidden;border-bottom:2px solid var(--yel);padding-top:env(safe-area-inset-top)}
-.tick div{display:inline-block;padding:4px 0;animation:roll 28s linear infinite}
+.track{display:flex;width:max-content;padding:4px 0;animation:roll 40s linear infinite;will-change:transform}
+.track span{flex:none;padding-right:.5em}
 .tick b{color:var(--pink);font-weight:400}
 @keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 </style>
-<div class="tick" aria-hidden="true"><div id="tick"></div></div>
+<div class="tick" aria-hidden="true"><div class="track"><span id="t1"></span><span id="t2"></span></div></div>
 
 <style>
 main{max-width:560px;margin:0 auto;padding:22px 14px 30px;display:grid;gap:18px}
@@ -87,7 +88,26 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-h
 .b88{width:88px;height:31px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 10px/1.05 Tahoma,sans-serif;border:1px solid #000;letter-spacing:.02em}
 </style>
 <div class="badges" id="badges" aria-hidden="true"></div>
+<div id="icons"></div>
 </main>
+<style>
+#icons{display:none}
+.bar.idle{background:linear-gradient(90deg,#7b7b7b,#b5b5b5)}
+@media (min-width:900px) and (hover:hover){
+  main{max-width:none;margin:0;padding:0;display:block;position:relative;height:calc(100vh - 82px)}
+  .window{position:absolute;width:470px}
+  #w-main{left:180px;top:40px}
+  #w-links{left:690px;top:110px;width:380px}
+  .bar{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+  .bar:active{cursor:grabbing}
+  .badges{position:absolute;right:18px;bottom:14px}
+  main{user-select:none;-webkit-user-select:none}
+  #icons{display:grid;gap:14px;position:absolute;left:14px;top:18px;width:96px}
+  #icons a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;text-decoration:none;color:#fff;font-size:13px;text-align:center;text-shadow:1px 1px 0 #000;cursor:default;border:1px dotted transparent}
+  #icons a .ico{width:40px;height:40px}
+  #icons a.sel span{background:var(--title1);outline:1px dotted var(--yel)}
+}
+</style>
 
 <style>
 .task{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:6px;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-width:2px 0 0;border-style:solid;border-color:var(--hi)}
@@ -110,10 +130,7 @@ const links=[
   {name:'playground',ext:'.lnk',note:'small web toys',href:'/playground/',tag:'HOT!'}
 ];
 const badges=[
-  ['MADE AT SEA','#0a2a6b','#ffe63b'],
-  ['ELEMENT 252','#000','#b6ff3b'],
   ['NO COOKIES','#fff','#ff4fb8'],
-  ['BEST VIEWED ON A PHONE','#c3c3c3','#00107c'],
   ['HAND CODED','#ff4fb8','#fff']
 ];
 const tick='*~* WELCOME TO CALCERIUM *~* ELEMENT 252 *~* SMALL THINGS, BUILT ANYWHERE <3 *~* SITE UNDER CONSTRUCTION *~* SIGN MY GUESTBOOK (THERE IS NO GUESTBOOK) ';
@@ -124,7 +141,7 @@ const ico=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" ari
 $('links').innerHTML=links.map(l=>`<li><a href="${esc(l.href)}">${ico}<span><b>${esc(l.name)}${esc(l.ext||'')}</b><small>${esc(l.note)}</small></span>${l.tag?`<span class="tag">${esc(l.tag)}</span>`:''}</a></li>`).join('');
 $('badges').innerHTML=badges.map(([t,bg,fg])=>`<div class="b88" style="background:${bg};color:${fg}">${esc(t)}</div>`).join('');
 const tk=esc(tick).replace(/\*~\*/g,'<b>*~*</b>').replace(/&lt;3/g,'<b>&lt;3</b>');
-$('tick').innerHTML=tk+tk+tk+tk;
+$('t1').innerHTML=$('t2').innerHTML=tk+tk;
 
 // minimize / close puts a window on the taskbar; tap it to bring it back
 const titles={'w-main':'calcerium.exe','w-links':'links'};
@@ -133,9 +150,49 @@ function tasks(){
 }
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-min]');if(m){$(m.dataset.min).hidden=true;tasks();return}
-  const o=e.target.closest('[data-open]');if(o){$(o.dataset.open).hidden=false;tasks();return}
+  const o=e.target.closest('[data-open]');if(o){const w=$(o.dataset.open);w.hidden=false;tasks();if(wide.matches)focusWin(w);return}
 });
 $('start').onclick=()=>{Object.keys(titles).forEach(id=>$(id).hidden=false);tasks();scrollTo({top:0,behavior:'smooth'})};
+
+
+// ---- desktop: draggable windows, desktop icons, focus ----
+const wide=matchMedia('(min-width:900px) and (hover:hover)');
+let zTop=10;
+function focusWin(w){w.style.zIndex=++zTop;document.querySelectorAll('.window').forEach(x=>x.querySelector('.bar').classList.toggle('idle',x!==w))}
+document.querySelectorAll('.window').forEach(w=>{
+  w.addEventListener('pointerdown',()=>{if(wide.matches)focusWin(w)});
+  const bar=w.querySelector('.bar');
+  bar.addEventListener('pointerdown',e=>{
+    if(!wide.matches||e.target.closest('button'))return;
+    e.preventDefault();bar.setPointerCapture(e.pointerId);
+    const r=w.getBoundingClientRect(),p=w.offsetParent.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const mv=ev=>{
+      const x=Math.min(Math.max(ev.clientX-ox-p.left,-r.width+80),p.width-80);
+      const y=Math.min(Math.max(ev.clientY-oy-p.top,0),p.height-30);
+      w.style.left=x+'px';w.style.top=y+'px';
+    };
+    const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)};
+    bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
+  });
+});
+const exe=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#c3c3c3" d="M1 2h14v12H1z"/><path fill="#00107c" d="M2 3h12v2H2z"/><path fill="#fff" d="M2 6h12v7H2z"/><path fill="#000" d="M1 2h14v1H1zM0 3h1v11H0zM15 3h1v11h-1zM1 14h14v1H1z"/><path fill="#00107c" d="M4 8h3v1H4zM4 10h6v1H4z"/></svg>`;
+const deskIcons=[
+  {name:'calcerium.exe',svg:exe,open:'w-main'},
+  {name:'links',svg:ico,open:'w-links'},
+  ...links.map(l=>({name:l.name+(l.ext||''),svg:ico,href:l.href}))
+];
+$('icons').innerHTML=deskIcons.map((d,i)=>`<a href="${d.href?esc(d.href):'#'}" data-i="${i}">${d.svg}<span>${esc(d.name)}</span></a>`).join('');
+$('icons').addEventListener('click',e=>{
+  const a=e.target.closest('a');if(!a)return;e.preventDefault();
+  $('icons').querySelectorAll('a').forEach(x=>x.classList.toggle('sel',x===a));
+});
+$('icons').addEventListener('dblclick',e=>{
+  const a=e.target.closest('a');if(!a)return;const d=deskIcons[a.dataset.i];
+  if(d.href){location.href=d.href;return}
+  const w=$(d.open);w.hidden=false;tasks();focusWin(w);
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#icons'))$('icons').querySelectorAll('a.sel').forEach(x=>x.classList.remove('sel'))});
+if(wide.matches)focusWin($('w-main'));
 
 const pad=n=>String(n).padStart(2,'0');
 function clock(){const d=new Date();$('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())}
