@@ -45,13 +45,13 @@ bye.onclick=()=>bye.classList.remove('open');
 /* ---------------- Sweeper ---------------- */
 const sweep=(()=>{
   const N=9,M=10,root=$('sw');if(!root)return{ensure(){}};
-  root.innerHTML=`<div class="sw-top sunk"><div class="sw-led" id="sw-left">010</div><button class="sw-face bevel" id="sw-face" aria-label="New game"><img id="sw-img" src="/art/ragoon-smug.webp" alt=""></button><div class="sw-led" id="sw-time">000</div></div>
+  root.innerHTML=`<div class="sw-top sunk"><div class="sw-led" id="sw-left">010</div><button class="sw-face bevel" id="sw-face" aria-label="New game"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" style="width:100%;height:100%;display:block"><path fill="#000" d="M7 2h2v1H7zM5 3h6v1H5zM4 4h8v8H4zM5 12h6v1H5zM7 13h2v1H7zM2 7h2v2H2zM12 7h2v2h-2zM3 3h1v1H3zM12 3h1v1h-1zM3 12h1v1H3zM12 12h1v1h-1z"/><path fill="#fff" d="M6 5h2v2H6z"/></svg></button><div class="sw-led" id="sw-time">000</div></div>
   <div class="sw-grid sunk" id="sw-grid"></div>
   <div class="sw-mode"><button class="btn bevel" id="sw-flag">Flag mode: off</button><span>long-press or right-click also flags</span></div>`;
   let cells,started,over,flagMode=false,t0=0,tick=null,built=false;
-  const grid=$('sw-grid'),img=$('sw-img');
+  const grid=$('sw-grid');
   const pad=n=>String(Math.max(0,Math.min(999,n))).padStart(3,'0');
-  function face(s){img.src=s==='win'?'/art/ragoon-wink.webp':'/art/ragoon-smug.webp';img.style.filter=s==='lose'?'grayscale(1) contrast(1.3)':'';img.style.transform=s==='lose'?'scaleX(-1)':''}
+  function face(s){const f=$('sw-face');f.style.background=s==='lose'?'#ff2a3d':s==='win'?'#f7b733':'';f.setAttribute('aria-label',s==='lose'?'Boom! New game':s==='win'?'You won! New game':'New game')}
   function reset(){
     cells=Array.from({length:N*N},()=>({m:false,o:false,f:false,n:0}));started=false;over=false;clearInterval(tick);
     $('sw-time').textContent='000';$('sw-left').textContent=pad(M);face('ok');
