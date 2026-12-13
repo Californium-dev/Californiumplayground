@@ -2,49 +2,59 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Test</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2a0c13">
+<title>test.exe · Calcerium</title>
+<link rel="icon" href="/art/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/y2k.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f2f2);--hot:#e0242b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif;display:grid;place-items:center;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#t{font-size:clamp(72px,26vw,200px);font-weight:800;letter-spacing:-.03em;transition:color .15s,transform .15s;cursor:pointer;padding:40px}
-#t.on{color:var(--hot);transform:scale(.94)}
-#m{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:600 16px system-ui;padding:12px 20px;min-height:44px;border-radius:999px;border:0;background:var(--ink);color:var(--bg)}
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.stage{background:#fff;height:min(58vh,440px);display:grid;place-items:center;overflow:hidden}
+#t{font-family:"Pixelify Sans",monospace;font-weight:700;font-size:clamp(64px,22vw,150px);line-height:1;cursor:pointer;padding:30px;transition:color .15s,transform .15s}
+#t.on{color:var(--coral);transform:scale(.94)}
 #hp{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+#st{font-family:"VT323",monospace;font-size:20px}
 </style>
 </head>
 <body>
-<a href="../" style="position:fixed;top:max(16px,env(safe-area-inset-top));left:16px;color:inherit;opacity:.6;text-decoration:none;font:600 16px system-ui;padding:10px">← Playground</a>
-<label id="t">Test<input id="hp" type="checkbox" switch></label>
-<button id="m">Enable tilt</button>
+<div class="tick" aria-hidden="true"><div class="track"><span id="t1"></span><span id="t2"></span></div></div>
+<main class="wrap">
+<section class="window bevel">
+  <div class="bar"><span>test.exe</span><a class="bevel" href="../" aria-label="Close">×</a></div>
+  <div class="body">
+    <div class="stage sunk"><label id="t">Test<input id="hp" type="checkbox" switch></label></div>
+    <div class="row"><button class="btn bevel" id="m">Enable tilt</button><span id="st">touch the word</span></div>
+  </div>
+</section>
+</main>
+<div class="task bevel">
+  <a class="start bevel" href="/"><img src="/art/ragoon-smug.webp" alt="">Start</a>
+  <a class="here sunk" href="../" style="text-decoration:none">← playground</a>
+  <div class="clock sunk" id="clock"></div>
+</div>
 <script>
 {
-const t=document.getElementById('t');
-function buzz(){
-  try{if(navigator.vibrate&&navigator.vibrate(40))return}catch(e){}
-}
-function down(e){t.classList.add('on');buzz()}
+const t=document.getElementById('t'),st=document.getElementById('st');
+function down(){t.classList.add('on');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
 function up(){t.classList.remove('on')}
 t.addEventListener('pointerdown',down);
-t.addEventListener('pointerup',up);
-t.addEventListener('pointercancel',up);
-t.addEventListener('pointerleave',up);
+['pointerup','pointercancel','pointerleave'].forEach(ev=>t.addEventListener(ev,up));
 const m=document.getElementById('m');
-function tilt(e){const x=Math.max(-30,Math.min(30,e.gamma||0)),y=Math.max(-30,Math.min(30,(e.beta||0)-45));t.style.translate=(x*4)+'px '+(y*4)+'px'}
+function tilt(e){const x=Math.max(-30,Math.min(30,e.gamma||0)),y=Math.max(-30,Math.min(30,(e.beta||0)-45));t.style.translate=(x*3)+'px '+(y*3)+'px'}
 m.addEventListener('click',async()=>{
   try{
     if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
       const r=await DeviceOrientationEvent.requestPermission();
-      if(r!=='granted'){m.textContent='Tilt denied';return}
+      if(r!=='granted'){st.textContent='tilt denied';return}
     }
-    addEventListener('deviceorientation',tilt);m.textContent='Tilt on: lean the phone';
-  }catch(e){m.textContent='Tilt not available here'}
+    addEventListener('deviceorientation',tilt);st.textContent='tilt on: lean the phone';
+  }catch(e){st.textContent='tilt not available here'}
 });
 }
 </script>
+<script src="/assets/y2k.js"></script>
 </body>
 </html>

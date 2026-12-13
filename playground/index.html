@@ -3,59 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e1116">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Playground">
-<title>Californium playground</title>
+<meta name="theme-color" content="#2a0c13">
+<title>Playground · Calcerium</title>
+<link rel="icon" href="/art/favicon.png">
+<link rel="apple-touch-icon" href="/art/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/y2k.css">
 <style>
-:root{--bg:#0e1116;--ink:#eef1f5;--dim:#8a93a3;--line:#222833;--glow:#7cf2c3}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;min-height:100vh;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
-main{max-width:640px;margin:0 auto}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.head img{width:64px;height:64px;object-fit:contain;flex:none}
+.head h1{font-family:"Pixelify Sans",monospace;font-size:30px;line-height:1;margin:0}
+.head p{margin:4px 0 0;font-size:14px;color:#333}
+.foot{font-family:"VT323",monospace;font-size:20px;background:#fff;padding:6px 10px;margin-top:12px}
 </style>
 </head>
 <body>
-<main>
-<style>
-header{display:flex;align-items:center;gap:18px;margin:8px 0 36px}
-.el{width:92px;height:92px;flex:none;border:2px solid var(--glow);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 0 28px -6px var(--glow)}
-.el small{font-size:13px;color:var(--glow)}
-.el b{font-size:40px;line-height:1;font-weight:700}
-h1{font-size:34px;line-height:1.05;margin:0;font-weight:700}
-header p{margin:6px 0 0;color:var(--dim)}
-</style>
-<header>
-  <div class="el" aria-hidden="true"><small>252</small><b>Cc</b></div>
-  <div><h1>Playground</h1><p>Small things, built anywhere.</p></div>
-</header>
-<style>
-ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-a.toy{display:flex;align-items:center;gap:16px;padding:18px;border:1px solid var(--line);border-radius:16px;color:inherit;text-decoration:none;min-height:72px;transition:border-color .15s,transform .15s}
-a.toy:active{transform:scale(.98);border-color:var(--glow)}
-a.toy:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
-.n{font-size:13px;color:var(--dim);width:2.2em;flex:none}
-.t{flex:1}
-.t b{display:block;font-size:19px;font-weight:700}
-.t span{color:var(--dim);font-size:15px}
-.go{color:var(--glow);font-size:22px}
-footer{margin-top:40px;color:var(--dim);font-size:13px}
-</style>
-<ul id="list"></ul>
-<footer><a href="/" style="color:inherit">← calcerium.cc</a></footer>
+<div class="tick" aria-hidden="true"><div class="track"><span id="t1"></span><span id="t2"></span></div></div>
+<main class="wrap">
+<section class="window bevel">
+  <div class="bar"><span>C:\calcerium\playground</span><a class="bevel" href="/" aria-label="Close">×</a></div>
+  <div class="body">
+    <div class="head"><img src="/art/ragoon-smug.webp" alt=""><div><h1>Playground</h1><p>Small web toys, built anywhere.</p></div></div>
+    <ul class="files sunk" id="list"></ul>
+    <div class="foot sunk" id="count"></div>
+  </div>
+</section>
 </main>
+<div class="task bevel">
+  <a class="start bevel" href="/"><img src="/art/ragoon-smug.webp" alt="">Start</a>
+  <div class="here sunk">C:\calcerium\playground</div>
+  <div class="clock sunk" id="clock"></div>
+</div>
 <script>
 {
 // Add new toys here: newest at the top.
 const toys=[
-  {path:'test/',name:'Test',note:'Touch it. Tilt it.'}
+  {path:'test/',name:'test.exe',note:'touch it, tilt it'}
 ];
+const exe=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#cbc4c2" d="M1 2h14v12H1z"/><path fill="#ec6a6a" d="M2 3h12v2H2z"/><path fill="#fff" d="M2 6h12v7H2z"/><path fill="#000" d="M1 2h14v1H1zM0 3h1v11H0zM15 3h1v11h-1zM1 14h14v1H1z"/><path fill="#7a1f2b" d="M4 8h3v1H4zM4 10h6v1H4z"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('list').innerHTML=toys.map((t,i)=>
-  `<li><a class="toy" href="${esc(t.path)}"><span class="n">${String(toys.length-i).padStart(2,'0')}</span><span class="t"><b>${esc(t.name)}</b><span>${esc(t.note)}</span></span><span class="go">→</span></a></li>`).join('');
+document.getElementById('list').innerHTML=toys.map(t=>`<li><a href="${esc(t.path)}">${exe}<span><b>${esc(t.name)}</b><small>${esc(t.note)}</small></span></a></li>`).join('');
+document.getElementById('count').textContent=toys.length+' object'+(toys.length===1?'':'s');
 }
 </script>
+<script src="/assets/y2k.js"></script>
 </body>
 </html>
