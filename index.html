@@ -8,7 +8,7 @@
 <meta name="description" content="Calcerium, element 252. Small things, built anywhere.">
 <link rel="icon" href="/art/favicon.png">
 <link rel="apple-touch-icon" href="/art/icon-180.png">
-<link rel="stylesheet" href="/assets/apps.css?v=1797185513">
+<link rel="stylesheet" href="/assets/apps.css?v=1797188586">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -175,9 +175,7 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-h
 <script>
 {
 // Links shown in the links window: add more here.
-const links=[
-  {name:'playground',ext:'.lnk',note:'small web toys',href:'/playground/',tag:'HOT!'}
-];
+const links=[];
 const badges=[
   ['NO COOKIES','#fff','#7a1f2b'],
   ['HAND CODED','#ec6a6a','#fff']
@@ -190,7 +188,8 @@ const folder=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" 
 const exe=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#cbc4c2" d="M1 2h14v12H1z"/><path fill="#ec6a6a" d="M2 3h12v2H2z"/><path fill="#fff" d="M2 6h12v7H2z"/><path fill="#000" d="M1 2h14v1H1zM0 3h1v11H0zM15 3h1v11h-1zM1 14h14v1H1z"/><path fill="#7a1f2b" d="M4 8h3v1H4zM4 10h6v1H4z"/></svg>`;
 const pic=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 2h14v12H1z"/><path fill="#57c4c7" d="M2 3h12v6H2z"/><path fill="#f7b733" d="M10 4h2v2h-2z"/><path fill="#7d7573" d="M2 9h3V7h2v2h2V8h2v1h3v4H2z"/><path fill="#000" d="M1 2h14v1H1zM0 3h1v11H0zM15 3h1v11h-1zM1 14h14v1H1z"/></svg>`;
 
-$('links').innerHTML=links.map(l=>`<li><a href="${esc(l.href)}">${folder}<span><b>${esc(l.name)}${esc(l.ext||'')}</b><small>${esc(l.note)}</small></span>${l.tag?`<span class="tag">${esc(l.tag)}</span>`:''}</a></li>`).join('');
+$('links').innerHTML=links.length?'':'<li style="padding:14px 8px;color:#666;font-size:14px">This folder is empty.</li>';
+if(links.length)$('links').innerHTML=links.map(l=>`<li><a href="${esc(l.href)}">${folder}<span><b>${esc(l.name)}${esc(l.ext||'')}</b><small>${esc(l.note)}</small></span>${l.tag?`<span class="tag">${esc(l.tag)}</span>`:''}</a></li>`).join('');
 $('badges').innerHTML=badges.map(([t,bg,fg])=>`<div class="b88" style="background:${bg};color:${fg}">${esc(t)}</div>`).join('');
 const tk=esc(tick).replace(/\*~\*/g,'<b>*~*</b>').replace(/&lt;3/g,'<b>&lt;3</b>');
 $('t1').innerHTML=$('t2').innerHTML=tk+tk;
@@ -258,6 +257,6 @@ function clock(){const d=new Date();$('clock').textContent=pad(d.getHours())+':'
 clock();setInterval(clock,10000);
 }
 </script>
-<script src="/assets/apps.js?v=1797185513"></script>
+<script src="/assets/apps.js?v=1797188586"></script>
 </body>
 </html>

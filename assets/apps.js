@@ -24,7 +24,6 @@ menu.innerHTML=`<div class="side"><b>Calcerium</b></div><ul>
 <li><button data-app="w-doodle">${ICON.doodle}Doodle</button></li>
 <li><hr></li>
 <li><button data-app="w-main">${ICON.exe}calcerium.exe</button></li>
-<li><a href="/playground/">${ICON.folder}Playground</a></li>
 <li><button data-app="w-bin">${ICON.bin}Recycle Bin</button></li>
 <li><hr></li>
 <li><button data-bye>${ICON.power}Shut Down…</button></li></ul>`;
