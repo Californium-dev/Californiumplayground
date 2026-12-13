@@ -38,12 +38,11 @@
 <script>
 {
 // Add new toys here: newest at the top.
-const toys=[
-  {path:'test/',name:'test.exe',note:'touch it, tilt it'}
-];
+const toys=[];
 const exe=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#cbc4c2" d="M1 2h14v12H1z"/><path fill="#ec6a6a" d="M2 3h12v2H2z"/><path fill="#fff" d="M2 6h12v7H2z"/><path fill="#000" d="M1 2h14v1H1zM0 3h1v11H0zM15 3h1v11h-1zM1 14h14v1H1z"/><path fill="#7a1f2b" d="M4 8h3v1H4zM4 10h6v1H4z"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('list').innerHTML=toys.map(t=>`<li><a href="${esc(t.path)}">${exe}<span><b>${esc(t.name)}</b><small>${esc(t.note)}</small></span></a></li>`).join('');
+document.getElementById('list').innerHTML=toys.length?'':'<li style="padding:14px 8px;color:#666;font-size:14px">This folder is empty.</li>';
+if(toys.length)document.getElementById('list').innerHTML=toys.map(t=>`<li><a href="${esc(t.path)}">${exe}<span><b>${esc(t.name)}</b><small>${esc(t.note)}</small></span></a></li>`).join('');
 document.getElementById('count').textContent=toys.length+' object'+(toys.length===1?'':'s');
 }
 </script>
