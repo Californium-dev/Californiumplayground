@@ -70,7 +70,9 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
 #pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
 #pad button{height:76px;border-radius:50%;font-size:28px;font-weight:500;padding:0}
 #pad button.x{background:none;border:0;font-size:16px;color:var(--dim)}
-body.veil #feed,body.veil #top,body.veil #view{visibility:hidden}
+body.veil #feed,body.veil #top,body.veil #view,body.veil #home,body.veil #sheet{visibility:hidden}
+#cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;align-items:center;justify-content:center;color:var(--dim);font-size:15px}
+body.veil #cover{display:flex}
 #homeb,#layb{padding:0 11px;display:flex;align-items:center;justify-content:center}
 #home{max-width:720px;margin:0 auto;padding:14px 12px 40px;display:none}
 #resume{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:12px;border-radius:16px;margin-bottom:12px;min-height:96px}
@@ -127,6 +129,7 @@ html{scroll-padding-top:70px}
 </div>
 
 
+<div id="cover">Tap to continue</div>
 <div id="lock">
   <div id="lmsg">Enter PIN</div>
   <div id="dots"></div>
@@ -673,10 +676,27 @@ async function loadCats(tags){
 function pinUI(){}
 // hide content in the app switcher, lock after time away
 let awayAt=0;
+// ---------- privacy cover ----------
+// Browsers snapshot the page for the tab/app switcher before scripts can react,
+// so keep the content covered whenever the page is idle or loses focus.
+const IDLE_MS=15000;
+let lastAct=Date.now();
+const veil=()=>{document.body.classList.add('veil');document.querySelectorAll('video').forEach(v=>v.pause())};
+const unveil=()=>document.body.classList.remove('veil');
+['touchstart','scroll','keydown','pointerdown'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{
+  if(lockMode||document.hidden||document.body.classList.contains('veil'))return;
+  const playing=[...document.querySelectorAll('video')].some(v=>!v.paused);
+  if(!playing&&Date.now()-lastAct>IDLE_MS)veil();
+},1000);
+$('cover').addEventListener('click',()=>{lastAct=Date.now();unveil()});
+addEventListener('blur',()=>{awayAt=awayAt||Date.now();veil()});
+addEventListener('pagehide',veil);
+addEventListener('focus',()=>{if(!awayAt||lockMode)return;const away=Date.now()-awayAt;awayAt=0;if(away>AWAY_MS)showLock('unlock')});
+
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){saveResume();awayAt=Date.now();if(pinRec()){document.body.classList.add('veil');document.querySelectorAll('video').forEach(v=>v.pause())}}
-  else if(pinRec()&&!lockMode){const away=Date.now()-awayAt;if(away>HOME_MS){if(cur)history.back();goHome()}if(away>AWAY_MS)showLock('unlock');else document.body.classList.remove('veil')}
-  else document.body.classList.remove('veil');
+  if(document.hidden){saveResume();awayAt=awayAt||Date.now();veil()}
+  else if(!lockMode){const away=awayAt?Date.now()-awayAt:0;awayAt=0;if(away>HOME_MS){if(cur)history.back();goHome()}if(away>AWAY_MS)showLock('unlock')}
 });
 addEventListener('pageshow',e=>{if(e.persisted&&pinRec()&&!lockMode)showLock('unlock')});
 
