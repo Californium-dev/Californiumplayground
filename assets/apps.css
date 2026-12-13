@@ -57,3 +57,7 @@
 .dlg .msg{padding:16px;display:flex;gap:12px;align-items:flex-start;font-size:15px}
 .dlg .q{width:34px;height:34px;flex:none;border-radius:50%;background:#1a4fd1;color:#fff;display:flex;align-items:center;justify-content:center;font:700 20px Tahoma,sans-serif;border:2px solid #000}
 .dlg .row{display:flex;gap:8px;justify-content:center;padding:0 16px 16px}
+/* buttons on pages that don't load y2k.css */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;font:700 14px Tahoma,sans-serif;color:var(--ink);text-decoration:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.btn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk)}
+.bevel{-webkit-appearance:none;appearance:none}
