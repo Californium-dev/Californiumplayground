@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 /* Start menu + built-in apps (Sweeper, Doodle, Tunes, Recycle Bin) */
 #smenu{position:fixed;left:4px;bottom:calc(46px + env(safe-area-inset-bottom));z-index:30;display:none;width:260px;padding:3px}
 #smenu.open{display:flex}

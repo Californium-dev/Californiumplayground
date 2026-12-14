@@ -8,11 +8,12 @@
 <meta name="description" content="Calcerium, element 252. Small things, built anywhere.">
 <link rel="icon" href="/art/favicon.png">
 <link rel="apple-touch-icon" href="/art/icon-180.png">
-<link rel="stylesheet" href="/assets/apps.css?v=1797188586">
+<link rel="stylesheet" href="/assets/apps.css?v=1797256592">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{--d1:#3b0f19;--d2:#0c1916;--win:#cbc4c2;--hi:#fff;--lo:#7d7573;--dk:#0b0b0b;--t1:#7a1f2b;--t2:#ec6a6a;--coral:#ec6a6a;--gold:#f7b733;--mint:#57c4c7;--ink:#0b0b0b;--cream:#efe6d2}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{color:var(--ink);font:16px/1.45 Tahoma,Verdana,"Segoe UI",system-ui,sans-serif;padding-bottom:calc(48px + env(safe-area-inset-bottom));overflow-x:clip;
@@ -78,15 +79,15 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-h
 .hello img{width:100%;max-width:300px;aspect-ratio:1;display:block}
 </style>
 <section class="window bevel" id="w-sweep" hidden>
-  <div class="bar"><span>Sweeper</span><button class="bevel" data-min="w-sweep" aria-label="Close">×</button></div>
+  <div class="bar"><span>Sweeper</span><button class="bevel" data-close="w-sweep" aria-label="Close">×</button></div>
   <div class="body" id="sw" style="padding:10px"></div>
 </section>
 <section class="window bevel" id="w-doodle" hidden>
-  <div class="bar"><span>Doodle</span><button class="bevel" data-min="w-doodle" aria-label="Close">×</button></div>
+  <div class="bar"><span>Doodle</span><button class="bevel" data-close="w-doodle" aria-label="Close">×</button></div>
   <div class="body" id="dd" style="padding:10px"></div>
 </section>
 <section class="window bevel" id="w-bin" hidden>
-  <div class="bar"><span>Recycle Bin</span><button class="bevel" data-min="w-bin" aria-label="Close">×</button></div>
+  <div class="bar"><span>Recycle Bin</span><button class="bevel" data-close="w-bin" aria-label="Close">×</button></div>
   <div class="body" id="rb" style="padding:10px"></div>
 </section>
 <section class="window bevel hello" id="w-hello">
@@ -213,6 +214,7 @@ function fitWin(w){const p=w.offsetParent;if(!p)return;const ph=p.clientHeight,p
 function openWin(id){const w=$(id);w.hidden=false;delete startHidden[id];tasks();if(wide.matches){focusWin(w);fitWin(w)}else w.scrollIntoView({behavior:'smooth',block:'start'});return w}
 window.desk={openWin};
 document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-close]');if(c){$(c.dataset.close).hidden=true;startHidden[c.dataset.close]=true;tasks();return}
   const m=e.target.closest('[data-min]');if(m){$(m.dataset.min).hidden=true;delete startHidden[m.dataset.min];tasks();return}
   const o=e.target.closest('[data-open]');if(o){openWin(o.dataset.open);return}
 });
@@ -259,6 +261,6 @@ function clock(){const d=new Date();$('clock').textContent=pad(d.getHours())+':'
 clock();setInterval(clock,10000);
 }
 </script>
-<script src="/assets/apps.js?v=1797188586"></script>
+<script src="/assets/apps.js?v=1797256592"></script>
 </body>
 </html>

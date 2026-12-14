@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 /* Calcerium shared style: Y2K desktop in maroon/coral/gold. Used by every page. */
 :root{--d1:#3b0f19;--d2:#0c1916;--win:#cbc4c2;--hi:#fff;--lo:#7d7573;--dk:#0b0b0b;--t1:#7a1f2b;--t2:#ec6a6a;--coral:#ec6a6a;--gold:#f7b733;--mint:#57c4c7;--ink:#0b0b0b}
 *{box-sizing:border-box;min-width:0}
