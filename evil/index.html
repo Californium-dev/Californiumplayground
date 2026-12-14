@@ -54,10 +54,23 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(24px,7vw,38px);line-hei
 #err .row{display:flex;gap:8px;justify-content:center;padding:0 16px 16px}
 .btn{color:var(--ink)}
 #w-esw{width:100%;max-width:320px;justify-self:center}
+.bar.idle{background:linear-gradient(90deg,#3a3233,#151112)}
+@media (min-width:900px) and (hover:hover){
+  .wrap{max-width:none;margin:0;padding:0;display:block;position:relative;height:calc(100vh - 82px);user-select:none;-webkit-user-select:none}
+  .window{position:absolute;max-height:calc(100vh - 96px);display:flex;flex-direction:column}
+  .window>.body{overflow:auto;min-height:0}
+  .bar{cursor:grab;touch-action:none}
+  #w-main{left:40px;top:120px;width:470px}
+  #w-esw{left:540px;top:30px;width:320px}
+  #w-beast{right:30px;top:40px;width:380px}
+  #w-elinks{left:40px;bottom:16px;width:360px}
+  .peek{top:-112px}
+}
 #w-esw .sw-grid button.open{background:#140d0e;border-color:#3a3031;color:#f1e6e7}
 #w-esw .sw-grid button.boom{background:#b3001b}
 #w-esw .sw-mode{color:#cbb;font-size:13px;min-height:2.6em}
 #w-esw .n8{color:#f7b733}
+#w-esw .sw-grid button.safe{background:#2b2108;outline:2px solid #f7b733;outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -87,11 +100,11 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(24px,7vw,38px);line-hei
     <div class="sw-mode" id="esw-msg">80 mines. 1 safe square. Good luck.</div>
   </div>
 </section>
-<section class="window bevel">
+<section class="window bevel" id="w-beast">
   <div class="bar"><span>horrid_beast.jpg</span><button class="bevel" data-err aria-label="Close">×</button></div>
   <div class="body sunk" style="padding:0;background:#000"><img src="/art/horrid-beast.webp" alt="A meme: 'new year same horrid beast in my house', with a rabbit drawn over in flat dark red with a white X for an eye" loading="lazy" style="display:block;width:100%;height:auto"></div>
 </section>
-<section class="window bevel">
+<section class="window bevel" id="w-elinks">
   <div class="bar"><span>C:\calcerium\evil\links</span><button class="bevel" data-err aria-label="Close">×</button></div>
   <div class="body" style="padding:10px"><ul class="files sunk">
     <li><a href="/"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ff2a3d" d="M1 3h5l1 1h8v10H1z"/><path fill="#5a0010" d="M1 13h14v1H1zM14 4h1v10h-1z"/><path fill="#000" d="M1 3h5v1H1zM6 3h1v1H6zM7 4h8v1H7zM0 4h1v10H0zM15 4h1v10h-1zM1 14h14v1H1z"/></svg><span><b>escape.lnk</b><small>back to the nice one</small></span></a></li>
@@ -126,6 +139,29 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-err]')){m.textC
 }
 </script>
 <script>
+// evil desktop: drag, focus, keep windows on screen
+{
+const wide=matchMedia('(min-width:900px) and (hover:hover)');let z=10;
+const wins=()=>[...document.querySelectorAll('main .window')];
+function focusWin(w){w.style.zIndex=++z;wins().forEach(x=>x.querySelector('.bar').classList.toggle('idle',x!==w))}
+function fit(w){const p=w.offsetParent;if(!p)return;if(w.offsetTop+w.offsetHeight>p.clientHeight)w.style.top=Math.max(0,p.clientHeight-w.offsetHeight)+'px';if(w.offsetLeft+w.offsetWidth>p.clientWidth){w.style.right='auto';w.style.left=Math.max(0,p.clientWidth-w.offsetWidth)+'px'}}
+window.evilDesk={focusWin,fit,wide};
+wins().forEach(w=>{
+  w.addEventListener('pointerdown',()=>{if(wide.matches)focusWin(w)});
+  const bar=w.querySelector('.bar');
+  bar.addEventListener('pointerdown',e=>{
+    if(!wide.matches||e.target.closest('button'))return;e.preventDefault();bar.setPointerCapture(e.pointerId);
+    const r=w.getBoundingClientRect(),p=w.offsetParent.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    w.style.right='auto';w.style.bottom='auto';
+    const mv=ev=>{w.style.left=Math.min(Math.max(ev.clientX-ox-p.left,-r.width+80),p.width-80)+'px';w.style.top=Math.min(Math.max(ev.clientY-oy-p.top,0),p.height-30)+'px'};
+    const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)};
+    bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
+  });
+});
+if(wide.matches)focusWin(document.getElementById('w-main'));
+}
+</script>
+<script>
 // evil start menu + Evil Sweeper
 {
 const $=id=>document.getElementById(id);
@@ -144,8 +180,8 @@ const err=$('err'),m=$('errmsg');
 const pop=t=>{m.textContent=t;err.classList.add('open');$('ok1').focus()};
 menu.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;menu.classList.remove('open');
-  if(b.dataset.a==='esw'){const w=$('w-esw');w.hidden=false;if(!built)reset();w.scrollIntoView({behavior:'smooth',block:'start'})}
-  if(b.dataset.a==='main')$('w-main').scrollIntoView({behavior:'smooth',block:'start'});
+  if(b.dataset.a==='esw'){const w=$('w-esw');w.hidden=false;if(!built)reset();const d=window.evilDesk;if(d&&d.wide.matches){d.focusWin(w);d.fit(w)}else w.scrollIntoView({behavior:'smooth',block:'start'})}
+  if(b.dataset.a==='main'){const d=window.evilDesk;if(d&&d.wide.matches)d.focusWin($('w-main'));else $('w-main').scrollIntoView({behavior:'smooth',block:'start'})}
   if(b.dataset.a==='off')pop('Shut down failed. calcerium_evil.exe is still running, and it heard you try.');
 });
 $('esw-x').onclick=()=>{$('w-esw').hidden=true};
@@ -172,9 +208,11 @@ grid.addEventListener('click',e=>{
     pop('You found the safe square. Odds: 1 in '+closed.length+'. This has been reported.');
   }else{
     over=true;b.className='open boom';b.textContent='✱';
-    [...grid.children].forEach(x=>{if(!x.classList.contains('open')){x.className='open';x.textContent='✱'}});
+    const rest=closed.filter(x=>x!==b),spot=rest[Math.floor(Math.random()*rest.length)];
+    [...grid.children].forEach(x=>{if(!x.classList.contains('open')&&x!==spot){x.className='open';x.textContent='✱'}});
+    if(spot){spot.className='open safe';spot.innerHTML='<span class="n8">✓</span>';spot.title='The safe square was here'}
     b.classList.add('boom');$('esw-face').style.background='#ff2a3d';
-    msg.textContent=BOOM[Math.floor(Math.random()*BOOM.length)]+' Tap the mine to retry.';
+    msg.textContent=BOOM[Math.floor(Math.random()*BOOM.length)]+' The safe square was the gold one. Tap the mine to retry.';
   }
 });
 $('esw-face').onclick=reset;

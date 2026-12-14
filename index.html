@@ -134,7 +134,8 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-h
 #icons{display:none}
 @media (min-width:900px) and (hover:hover){
   main{max-width:none;margin:0;padding:0;display:block;height:calc(100vh - 82px);user-select:none;-webkit-user-select:none}
-  .window{position:absolute;width:470px}
+  .window{position:absolute;width:470px;max-height:calc(100vh - 96px);display:flex;flex-direction:column}
+  .window>.body{overflow:auto;min-height:0}
   #w-main{left:170px;top:110px}
   #w-hello{left:690px;top:60px;width:260px}
   #w-links{left:690px;top:400px;width:380px}
@@ -208,7 +209,8 @@ const startHidden={'w-ref':true,'w-sweep':true,'w-doodle':true,'w-bin':true};
 function tasks(){
   $('tasks').innerHTML=Object.keys(titles).filter(id=>$(id).hidden&&!startHidden[id]).map(id=>`<button class="bevel" data-open="${id}">${esc(titles[id])}</button>`).join('');
 }
-function openWin(id){const w=$(id);w.hidden=false;delete startHidden[id];tasks();if(wide.matches)focusWin(w);else w.scrollIntoView({behavior:'smooth',block:'start'});return w}
+function fitWin(w){const p=w.offsetParent;if(!p)return;const ph=p.clientHeight,pw=p.clientWidth;if(w.offsetTop+w.offsetHeight>ph)w.style.top=Math.max(0,ph-w.offsetHeight)+'px';if(w.offsetLeft+w.offsetWidth>pw){w.style.right='auto';w.style.left=Math.max(0,pw-w.offsetWidth)+'px'}}
+function openWin(id){const w=$(id);w.hidden=false;delete startHidden[id];tasks();if(wide.matches){focusWin(w);fitWin(w)}else w.scrollIntoView({behavior:'smooth',block:'start'});return w}
 window.desk={openWin};
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-min]');if(m){$(m.dataset.min).hidden=true;delete startHidden[m.dataset.min];tasks();return}
