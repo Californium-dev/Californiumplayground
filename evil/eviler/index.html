@@ -59,18 +59,6 @@ button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
 #bl{width:100%;min-height:120px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 
-#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom)}
-#lock.open{display:flex}
-#lmsg{color:var(--dim);font-size:15px;min-height:1.4em;text-align:center}
-#dots{display:flex;gap:14px}
-#dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--dim)}
-#dots i.f{background:var(--ink);border-color:var(--ink)}
-#dots.bad{animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
-#pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
-#pad button{height:76px;border-radius:50%;font-size:28px;font-weight:500;padding:0}
-#pad button.x{background:none;border:0;font-size:16px;color:var(--dim)}
-body.veil #feed,body.veil #top,body.veil #view{visibility:hidden}
 #homeb,#layb{padding:0 11px;display:flex;align-items:center;justify-content:center}
 #home{max-width:720px;margin:0 auto;padding:14px 12px 40px;display:none}
 #resume{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:12px;border-radius:16px;margin-bottom:12px;min-height:96px}
@@ -97,6 +85,30 @@ html{scroll-padding-top:70px}
 #vtags span.c-artist{color:#f2ac08}#vtags span.c-contributor{color:#c0c0c0}#vtags span.c-copyright{color:#dd00dd}
 #vtags span.c-character{color:#00aa00}#vtags span.c-species{color:#ed5d1f}#vtags span.c-general{color:#b4c7d9}
 #vtags span.c-meta{color:#ffffff}#vtags span.c-lore{color:#228822}#vtags span.c-invalid{color:#ff3d3d}
+/* desktop */
+#vnav{display:none}
+@media (min-width:900px) and (hover:hover){
+  #bar,#chips{max-width:980px;margin:0 auto}
+  #feed{max-width:820px}
+  #feed:not(.grid) .p img,#feed:not(.grid) .p video{max-height:86vh;width:auto;max-width:100%;margin:0 auto;object-fit:contain}
+  #feed:not(.grid) .p{background:#0f131b}
+  #feed.grid{max-width:1500px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;padding:8px}
+  #feed .p{cursor:zoom-in}
+  #feed .p:hover{outline:2px solid var(--acc);outline-offset:-2px}
+  #home{max-width:980px}
+  #favs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  #vnav{display:block}
+  .vn{position:fixed;top:50%;transform:translateY(-50%);z-index:11;width:56px;height:96px;border-radius:12px;background:rgba(20,24,32,.6);border:1px solid #2a3140;color:#fff;font-size:28px;cursor:pointer}
+  .vn:hover{background:rgba(90,176,255,.35)}
+  #vprev{left:14px}#vnext{right:14px}
+  #vbar{justify-content:center}#vbar button{flex:0 0 auto;min-width:120px}
+  #vmedia{cursor:zoom-out}
+  #vmedia img,#vmedia video{cursor:default}
+  #vtags{max-width:980px;margin:0 auto;width:100%}
+  #sheet{align-items:center;justify-content:center}
+  #sheet>div{max-width:560px;border-radius:16px}
+  .kbd{color:var(--dim);font-size:12px;text-align:center;padding:4px 0 0}
+}
 </style>
 </head>
 <body>
@@ -115,6 +127,7 @@ html{scroll-padding-top:70px}
 <div id="msg">Loading…</div>
 
 <div id="view">
+  <div id="vnav"><button class="vn" id="vprev" aria-label="Previous post">‹</button><button class="vn" id="vnext" aria-label="Next post">›</button></div>
   <div id="vmedia"></div>
   <div id="vtags"></div>
   <div id="vpools"></div>
@@ -127,11 +140,6 @@ html{scroll-padding-top:70px}
 </div>
 
 
-<div id="lock">
-  <div id="lmsg">Enter PIN</div>
-  <div id="dots"></div>
-  <div id="pad"></div>
-</div>
 <div id="sheet"><div>
   <h3>Media</h3>
   <div class="row" id="media"></div>
@@ -196,7 +204,7 @@ function query(){
 }
 
 async function load(){
-  if(loading||done||lockMode==='unlock'||mode!=='feed')return;
+  if(loading||done||mode!=='feed')return;
   loading=true;const my=gen;
   if(poolMode()&&!(pool&&pool.ids===null))return loadPool(my);
   $('msg').textContent='Loading…';
@@ -510,45 +518,6 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('done').oncli
 $('savecur').onclick=()=>{const s=q.value.trim();if(!st.saved.includes(s)){st.saved.unshift(s);store.set('saved',st.saved);chips()}$('savecur').textContent='Saved ✓';setTimeout(()=>$('savecur').textContent='Save current search',1200)};
 $('clrsaved').onclick=()=>{st.saved=[];store.set('saved',st.saved);chips()};
 
-// ---- PIN lock ----
-const PIN_LEN=4,AWAY_MS=30000;
-async function hashPin(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const pinRec=()=>({salt:'c61de6eb7009231a',hash:'b850ad3a09b39713ac87569b5a75bb8c84e6bc83b7676b693874342fe55ef75c'});
-let entry='',lockMode=null,firstPin='',afterUnlock=null,fails=0,coolUntil=0;
-function dots(){$('dots').innerHTML=Array.from({length:PIN_LEN},(_,i)=>`<i class="${i<entry.length?'f':''}"></i>`).join('')}
-$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','x','0','⌫'].map(k=>k==='x'?'<span></span>':`<button data-k="${k}" class="${k==='⌫'?'x':''}">${k}</button>`).join('');
-function showLock(mode,cb){
-  lockMode=mode;afterUnlock=cb||null;entry='';firstPin='';
-  $('lmsg').textContent=mode==='unlock'?'Enter PIN':mode==='set'?'Choose a 4-digit PIN':'Enter current PIN';
-  if(mode!=='unlock')$('lock').insertAdjacentHTML('beforeend','<button id="lcancel" class="x" style="background:none;border:0;color:var(--dim)">Cancel</button>');
-  else{const c=$('lcancel');if(c)c.remove()}
-  document.querySelectorAll('video').forEach(v=>v.pause());
-  dots();$('lock').classList.add('open');document.body.classList.remove('veil');
-}
-function hideLock(){$('lock').classList.remove('open');const c=$('lcancel');if(c)c.remove();lockMode=null}
-function bad(t){$('lmsg').textContent=t;$('dots').classList.remove('bad');void $('dots').offsetWidth;$('dots').classList.add('bad');entry='';dots()}
-$('lock').addEventListener('click',e=>{if(e.target.id==='lcancel'){hideLock();$('cog').onclick()}});
-$('pad').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
-  if(k==='⌫'){entry=entry.slice(0,-1);dots();return}
-  if(entry.length>=PIN_LEN)return;
-  if(Date.now()<coolUntil){$('lmsg').textContent='Wait a moment…';return}
-  entry+=k;dots();if(entry.length<PIN_LEN)return;
-  const rec=pinRec();
-  if(lockMode==='unlock'||lockMode==='verify'||lockMode==='remove'){
-    if(rec&&await hashPin(entry,rec.salt)===rec.hash){
-      fails=0;const m=lockMode;hideLock();
-      if(m==='remove'){store.set('pin',null);try{localStorage.removeItem('ps_pin')}catch(e){};pinUI();$('cog').onclick()}else if(m==='verify'){showLock('set',afterUnlock)}else{const f=afterUnlock;afterUnlock=null;if(f)f()}
-    }else{fails++;if(fails>=5){coolUntil=Date.now()+30000;fails=0;bad('Too many tries. Wait 30 seconds.')}else bad('Wrong PIN')}
-  }else if(lockMode==='set'){
-    if(!firstPin){firstPin=entry;entry='';$('lmsg').textContent='Enter it again';dots()}
-    else if(entry===firstPin){
-      const salt=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
-      store.set('pin',{salt,hash:await hashPin(entry,salt)});hideLock();pinUI();$('cog').onclick();
-    }else{firstPin='';bad('Didn’t match. Choose a PIN')}
-  }
-});
-
 // ---------- home ----------
 const HOME_MS=15*60000;
 const favs=()=>store.get('favs',[]);
@@ -670,19 +639,37 @@ async function loadCats(tags){
     store.set('tcat',TCAT);return true;
   }catch(e){return false}finally{catBusy=null}
 }
+
+// ---------- desktop controls ----------
+$('vprev').onclick=e=>{e.stopPropagation();if(vctx)step(-1)};
+$('vnext').onclick=e=>{e.stopPropagation();if(vctx)step(1)};
+vm.addEventListener('click',e=>{if(e.target===vm&&matchMedia('(hover:hover)').matches)history.back()});
+addEventListener('keydown',e=>{
+  const typing=/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName);
+  if(cur){
+    if(e.key==='Escape'){e.preventDefault();history.back()}
+    else if(e.key==='ArrowRight'&&vctx){e.preventDefault();step(1)}
+    else if(e.key==='ArrowLeft'&&vctx){e.preventDefault();step(-1)}
+    else if(e.key==='f'){toggleFav(cur)}
+    else if(e.key==='t'){$('vtags').classList.toggle('open')}
+    return;
+  }
+  if(typing){if(e.key==='Escape')document.activeElement.blur();return}
+  if($('sheet').classList.contains('open')){if(e.key==='Escape')$('done').onclick();return}
+  if(e.key==='/'){e.preventDefault();q.focus();q.select()}
+  else if(e.key==='g'){$('layb').click()}
+  else if(e.key==='h'){$('homeb').click()}
+});
 function pinUI(){}
-// hide content in the app switcher, lock after time away
+// back to home after a long time away
 let awayAt=0;
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){saveResume();awayAt=Date.now();if(pinRec()){document.body.classList.add('veil');document.querySelectorAll('video').forEach(v=>v.pause())}}
-  else if(pinRec()&&!lockMode){const away=Date.now()-awayAt;if(away>HOME_MS){if(cur)history.back();goHome()}if(away>AWAY_MS)showLock('unlock');else document.body.classList.remove('veil')}
-  else document.body.classList.remove('veil');
+  if(document.hidden){saveResume();awayAt=Date.now();document.querySelectorAll('video').forEach(v=>v.pause())}
+  else if(awayAt&&Date.now()-awayAt>HOME_MS){if(cur)history.back();goHome()}
 });
-addEventListener('pageshow',e=>{if(e.persisted&&pinRec()&&!lockMode)showLock('unlock')});
 
 chips();
 goHome();
-if(pinRec())showLock('unlock',null);
 }
 </script>
 </body>
