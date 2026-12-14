@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/y2k.css?v=1797185413">
+<link rel="stylesheet" href="/assets/apps.css?v=1797249139">
 <style>
 /* evil overrides of the shared look */
 :root{--d1:#120004;--d2:#000;--win:#2b2627;--hi:#6b5f61;--lo:#0d0b0b;--dk:#000;--t1:#000;--t2:#b3001b;--coral:#ff2a3d;--gold:#ff2a3d;--ink:#f1e6e7}
@@ -52,6 +53,11 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(24px,7vw,38px);line-hei
 #err .x{width:34px;height:34px;flex:none;border-radius:50%;background:#ff2a3d;color:#000;display:flex;align-items:center;justify-content:center;font:700 20px Tahoma,sans-serif;border:2px solid #000}
 #err .row{display:flex;gap:8px;justify-content:center;padding:0 16px 16px}
 .btn{color:var(--ink)}
+#w-esw{width:100%;max-width:320px;justify-self:center}
+#w-esw .sw-grid button.open{background:#140d0e;border-color:#3a3031;color:#f1e6e7}
+#w-esw .sw-grid button.boom{background:#b3001b}
+#w-esw .sw-mode{color:#cbb;font-size:13px;min-height:2.6em}
+#w-esw .n8{color:#f7b733}
 </style>
 </head>
 <body>
@@ -73,6 +79,14 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(24px,7vw,38px);line-hei
     </dl>
   </div>
 </section>
+<section class="window bevel" id="w-esw" hidden>
+  <div class="bar"><span>Evil Sweeper</span><button class="bevel" id="esw-x" aria-label="Close">×</button></div>
+  <div class="body" style="padding:10px">
+    <div class="sw-top sunk"><div class="sw-led" id="esw-left">080</div><button class="sw-face bevel" id="esw-face" aria-label="New game"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" style="width:100%;height:100%;display:block"><path fill="#ff2a3d" d="M7 2h2v1H7zM5 3h6v1H5zM4 4h8v8H4zM5 12h6v1H5zM7 13h2v1H7zM2 7h2v2H2zM12 7h2v2h-2zM3 3h1v1H3zM12 3h1v1h-1zM3 12h1v1H3zM12 12h1v1h-1z"/><path fill="#000" d="M6 6h1v1H6zM9 6h1v1H9zM6 9h4v1H6z"/></svg></button><div class="sw-led" id="esw-streak">000</div></div>
+    <div class="sw-grid sunk" id="esw-grid"></div>
+    <div class="sw-mode" id="esw-msg">80 mines. 1 safe square. Good luck.</div>
+  </div>
+</section>
 <section class="window bevel">
   <div class="bar"><span>horrid_beast.jpg</span><button class="bevel" data-err aria-label="Close">×</button></div>
   <div class="body sunk" style="padding:0;background:#000"><img src="/art/horrid-beast.webp" alt="A meme: 'new year same horrid beast in my house', with a rabbit drawn over in flat dark red with a white X for an eye" loading="lazy" style="display:block;width:100%;height:auto"></div>
@@ -92,7 +106,7 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(24px,7vw,38px);line-hei
   </section>
 </div>
 <div class="task bevel">
-  <a class="start bevel" href="/"><img src="/art/ragoon-smug.webp" alt="" style="transform:scaleX(-1);filter:grayscale(1) contrast(1.3)">Stop</a>
+  <button class="start bevel" id="start"><img src="/art/ragoon-smug.webp" alt="" style="transform:scaleX(-1);filter:grayscale(1) contrast(1.3)">Stop</button>
   <div class="here sunk">1 window not responding</div>
   <div class="clock sunk" id="clock"></div>
 </div>
@@ -109,6 +123,61 @@ let n=0;
 const err=document.getElementById('err'),m=document.getElementById('errmsg');
 document.addEventListener('click',e=>{if(e.target.closest('[data-err]')){m.textContent=msgs[n++%msgs.length];err.classList.add('open');document.getElementById('ok1').focus()}});
 ['ok1','ok2'].forEach(id=>document.getElementById(id).onclick=()=>err.classList.remove('open'));
+}
+</script>
+<script>
+// evil start menu + Evil Sweeper
+{
+const $=id=>document.getElementById(id);
+const menu=document.createElement('div');menu.id='smenu';menu.className='bevel';
+menu.innerHTML=`<div class="side" style="background:linear-gradient(0deg,#000,#b3001b)"><b>Calcerium (evil)</b></div><ul>
+<li><button data-a="esw">Evil Sweeper</button></li>
+<li><button data-a="main">calcerium_evil.exe</button></li>
+<li><hr></li>
+<li><a href="/">escape.lnk</a></li>
+<li><button data-a="off">Shut Down…</button></li></ul>`;
+document.body.appendChild(menu);
+menu.querySelectorAll('li button,li a').forEach(b=>b.style.color='var(--ink)');
+$('start').onclick=e=>{e.stopPropagation();menu.classList.toggle('open')};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#smenu')&&!e.target.closest('#start'))menu.classList.remove('open')});
+const err=$('err'),m=$('errmsg');
+const pop=t=>{m.textContent=t;err.classList.add('open');$('ok1').focus()};
+menu.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;menu.classList.remove('open');
+  if(b.dataset.a==='esw'){const w=$('w-esw');w.hidden=false;if(!built)reset();w.scrollIntoView({behavior:'smooth',block:'start'})}
+  if(b.dataset.a==='main')$('w-main').scrollIntoView({behavior:'smooth',block:'start'});
+  if(b.dataset.a==='off')pop('Shut down failed. calcerium_evil.exe is still running, and it heard you try.');
+});
+$('esw-x').onclick=()=>{$('w-esw').hidden=true};
+
+// Evil Sweeper: every square is a mine except one, and the safe one is re-rolled on every tap
+const N=81,grid=$('esw-grid'),msg=$('esw-msg');
+let built=false,over=false,opened=0,streak=0;
+const pad=n=>String(n).padStart(3,'0');
+const BOOM=['Called it.','The odds were 1 in '+N+'. Shocking.','That one was a mine. So was every other one.','Try again. Same odds. Same result. Probably.','Ragoon saw that.','Bold strategy.'];
+function reset(){
+  over=false;opened=0;built=true;
+  grid.innerHTML=Array.from({length:N},(_,i)=>`<button class="bevel" data-i="${i}" aria-label="cell"></button>`).join('');
+  $('esw-left').textContent=pad(N-1);$('esw-face').style.background='';
+  msg.textContent=(N-1)+' mines. 1 safe square. Good luck.';
+}
+grid.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||over||b.classList.contains('open'))return;
+  const closed=[...grid.children].filter(x=>!x.classList.contains('open'));
+  const safe=Math.random()<1/closed.length; // the safe square moves every tap
+  if(safe){
+    b.className='open';b.innerHTML='<span class="n8">8</span>';opened++;streak++;
+    $('esw-streak').textContent=pad(streak);$('esw-face').style.background='#f7b733';
+    over=true;msg.textContent='Wait. That was not supposed to happen. Tap the mine to go again.';
+    pop('You found the safe square. Odds: 1 in '+closed.length+'. This has been reported.');
+  }else{
+    over=true;b.className='open boom';b.textContent='✱';
+    [...grid.children].forEach(x=>{if(!x.classList.contains('open')){x.className='open';x.textContent='✱'}});
+    b.classList.add('boom');$('esw-face').style.background='#ff2a3d';
+    msg.textContent=BOOM[Math.floor(Math.random()*BOOM.length)]+' Tap the mine to retry.';
+  }
+});
+$('esw-face').onclick=reset;
 }
 </script>
 <script src="/assets/y2k.js?v=1797185413"></script>
