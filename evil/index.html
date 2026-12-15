@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#000000">
 <title>Calcerium (evil)</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="/art/favicon.png">
+<link rel="icon" href="../art/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/y2k.css?v=1797256592">
-<link rel="stylesheet" href="/assets/apps.css?v=1797256592">
+<link rel="stylesheet" href="../assets/y2k.css?v=1797256592">
+<link rel="stylesheet" href="../assets/apps.css?v=1797256592">
 <style>
 /* evil overrides of the shared look */
 :root{--d1:#120004;--d2:#000;--win:#2b2627;--hi:#6b5f61;--lo:#0d0b0b;--dk:#000;--t1:#000;--t2:#b3001b;--coral:#ff2a3d;--gold:#ff2a3d;--ink:#f1e6e7}
@@ -77,7 +77,7 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(24px,7vw,38px);line-hei
 <div class="tick" aria-hidden="true"><div class="track"><span id="t1"></span><span id="t2"></span></div></div>
 <main class="wrap">
 <section class="window bevel" id="w-main">
-  <img class="peek" src="/art/ragoon-smug.webp" alt="" aria-hidden="true">
+  <img class="peek" src="../art/ragoon-smug.webp" alt="" aria-hidden="true">
   <div class="bar"><span>calcerium_evil.exe (Not Responding)</span><button class="bevel" data-err aria-label="Minimize">_</button><button class="bevel" data-err aria-label="Close">×</button></div>
   <div class="body">
     <div class="hero">
@@ -102,12 +102,12 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(24px,7vw,38px);line-hei
 </section>
 <section class="window bevel" id="w-beast">
   <div class="bar"><span>horrid_beast.jpg</span><button class="bevel" data-err aria-label="Close">×</button></div>
-  <div class="body sunk" style="padding:0;background:#000"><img src="/art/horrid-beast.webp" alt="A meme: 'new year same horrid beast in my house', with a rabbit drawn over in flat dark red with a white X for an eye" loading="lazy" style="display:block;width:100%;height:auto"></div>
+  <div class="body sunk" style="padding:0;background:#000"><img src="../art/horrid-beast.webp" alt="A meme: 'new year same horrid beast in my house', with a rabbit drawn over in flat dark red with a white X for an eye" loading="lazy" style="display:block;width:100%;height:auto"></div>
 </section>
 <section class="window bevel" id="w-elinks">
   <div class="bar"><span>C:\calcerium\evil\links</span><button class="bevel" data-err aria-label="Close">×</button></div>
   <div class="body" style="padding:10px"><ul class="files sunk">
-    <li><a href="/"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ff2a3d" d="M1 3h5l1 1h8v10H1z"/><path fill="#5a0010" d="M1 13h14v1H1zM14 4h1v10h-1z"/><path fill="#000" d="M1 3h5v1H1zM6 3h1v1H6zM7 4h8v1H7zM0 4h1v10H0zM15 4h1v10h-1zM1 14h14v1H1z"/></svg><span><b>escape.lnk</b><small>back to the nice one</small></span></a></li>
+    <li><a href="../"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ff2a3d" d="M1 3h5l1 1h8v10H1z"/><path fill="#5a0010" d="M1 13h14v1H1zM14 4h1v10h-1z"/><path fill="#000" d="M1 3h5v1H1zM6 3h1v1H6zM7 4h8v1H7zM0 4h1v10H0zM15 4h1v10h-1zM1 14h14v1H1z"/></svg><span><b>escape.lnk</b><small>back to the nice one</small></span></a></li>
   </ul></div>
 </section>
 </main>
@@ -119,7 +119,7 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(24px,7vw,38px);line-hei
   </section>
 </div>
 <div class="task bevel">
-  <button class="start bevel" id="start"><img src="/art/ragoon-smug.webp" alt="" style="transform:scaleX(-1);filter:grayscale(1) contrast(1.3)">Stop</button>
+  <button class="start bevel" id="start"><img src="../art/ragoon-smug.webp" alt="" style="transform:scaleX(-1);filter:grayscale(1) contrast(1.3)">Stop</button>
   <div class="here sunk">1 window not responding</div>
   <div class="clock sunk" id="clock"></div>
 </div>
@@ -170,7 +170,7 @@ menu.innerHTML=`<div class="side" style="background:linear-gradient(0deg,#000,#b
 <li><button data-a="esw">Evil Sweeper</button></li>
 <li><button data-a="main">calcerium_evil.exe</button></li>
 <li><hr></li>
-<li><a href="/">escape.lnk</a></li>
+<li><a href="../">escape.lnk</a></li>
 <li><button data-a="off">Shut Down…</button></li></ul>`;
 document.body.appendChild(menu);
 menu.querySelectorAll('li button,li a').forEach(b=>b.style.color='var(--ink)');
@@ -218,7 +218,7 @@ grid.addEventListener('click',e=>{
 $('esw-face').onclick=reset;
 }
 </script>
-<script src="/assets/y2k.js?v=1797256592"></script>
+<script src="../assets/y2k.js?v=1797256592"></script>
 <script>
 // evil ticker text
 {const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
