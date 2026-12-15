@@ -177,7 +177,10 @@ h1{font-family:"Pixelify Sans",monospace;font-size:clamp(26px,7.4vw,40px);line-h
 <script>
 {
 // Links shown in the links window: add more here.
-const links=[];
+const links=[
+  {name:'bandcamp',ext:'.lnk',note:'my music collection',href:'https://bandcamp.com/californium252'},
+  {name:'steam',ext:'.lnk',note:'Californium on Steam',href:'https://steamcommunity.com/id/Californium_252/'}
+];
 const badges=[
   ['NO COOKIES','#fff','#7a1f2b'],
   ['HAND CODED','#ec6a6a','#fff']
@@ -191,7 +194,7 @@ const exe=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" ari
 const pic=`<svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 2h14v12H1z"/><path fill="#57c4c7" d="M2 3h12v6H2z"/><path fill="#f7b733" d="M10 4h2v2h-2z"/><path fill="#7d7573" d="M2 9h3V7h2v2h2V8h2v1h3v4H2z"/><path fill="#000" d="M1 2h14v1H1zM0 3h1v11H0zM15 3h1v11h-1zM1 14h14v1H1z"/></svg>`;
 
 $('links').innerHTML=links.length?'':'<li style="padding:14px 8px;color:#666;font-size:14px">This folder is empty.</li>';
-if(links.length)$('links').innerHTML=links.map(l=>`<li><a href="${esc(l.href)}">${folder}<span><b>${esc(l.name)}${esc(l.ext||'')}</b><small>${esc(l.note)}</small></span>${l.tag?`<span class="tag">${esc(l.tag)}</span>`:''}</a></li>`).join('');
+if(links.length)$('links').innerHTML=links.map(l=>`<li><a href="${esc(l.href)}"${/^https?:/.test(l.href)?' target="_blank" rel="noopener"':''}>${folder}<span><b>${esc(l.name)}${esc(l.ext||'')}</b><small>${esc(l.note)}</small></span>${l.tag?`<span class="tag">${esc(l.tag)}</span>`:''}</a></li>`).join('');
 $('badges').innerHTML=badges.map(([t,bg,fg])=>`<div class="b88" style="background:${bg};color:${fg}">${esc(t)}</div>`).join('');
 const tk=esc(tick).replace(/\*~\*/g,'<b>*~*</b>').replace(/&lt;3/g,'<b>&lt;3</b>');
 $('t1').innerHTML=$('t2').innerHTML=tk+tk;
@@ -252,7 +255,7 @@ const deskIcons=[
 function drawIcons(){$('icons').innerHTML=deskIcons.map((d,i)=>`<a href="${d.href?esc(d.href):'#'}" data-i="${i}">${d.svg[0]==='@'?((window.APP_ICONS||{})[d.svg.slice(1)]||''):d.svg}<span>${esc(d.name)}</span></a>`).join('')}
 drawIcons();window.addEventListener('load',drawIcons);
 $('icons').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$('icons').querySelectorAll('a').forEach(x=>x.classList.toggle('sel',x===a))});
-$('icons').addEventListener('dblclick',e=>{const a=e.target.closest('a');if(!a)return;const d=deskIcons[a.dataset.i];if(d.href){location.href=d.href;return}openWin(d.open)});
+$('icons').addEventListener('dblclick',e=>{const a=e.target.closest('a');if(!a)return;const d=deskIcons[a.dataset.i];if(d.href){if(/^https?:/.test(d.href))window.open(d.href,'_blank','noopener');else location.href=d.href;return}openWin(d.open)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#icons'))$('icons').querySelectorAll('a.sel').forEach(x=>x.classList.remove('sel'))});
 if(wide.matches)focusWin($('w-main'));
 
